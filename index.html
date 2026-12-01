@@ -207,6 +207,8 @@
   table.cogs-table .cogs-off{ opacity:.45; }
   table.cogs-table .cogs-target{ font-weight:600; }
   table.cogs-table .sid{ display:flex; align-items:center; justify-content:center; gap:4px; }
+  table.movement td.wrap, table.movement th.wrap{ white-space:normal; text-align:left !important; }
+  .dc-rules-wrap{ overflow-x:auto; margin-top:10px; }
 
   .change-item{ display:flex; justify-content:space-between; padding:8px 10px; border-bottom:1px solid var(--border); font-size:12.5px; }
   .change-item:last-child{ border-bottom:none; }
@@ -505,6 +507,9 @@
     <button class="theme-btn" id="ownerRtoBtn" title="RTO / PNL movement">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 19h16M6 15l4-4 3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <button class="theme-btn" id="dcBtn" title="Damage control (auto TS tagged accounts)" aria-label="Damage control">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5M12 16.5v.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
     <button class="theme-btn" id="cogsBtn" title="COGS suggestion" aria-label="COGS suggestion">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 19L15 9M6.5 9.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM13.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 5v9m0 0l-3-3m3 3l3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -618,6 +623,7 @@ document.getElementById("themeBtn").onclick = cycleTheme;
 let SELLERS = [];
 let COMPLIANCE_WEEKS = {};   // weekKey -> doc
 let TS_TRENDS = {gms:{}, days:{}, weeks:{}, dayElig:{}};   // data/ts_trends.json (TS trends card)
+let DAMAGE = null;   // data/damage_control.json (Damage control view, auto TS tagged accounts)
 let TAG_TRENDS = {gms:{}, weeks:{}};   // data/tag_trends.json (Auto TS tag tracking card, card 19132 rules)
 let LEGACY_WEEKS = {};                 // data/legacy_15228/weekly_compliance.json (the 15228 rules, kept for a rollback)
 // TS source of the week (from 1 Dec 2026 card 19132: any TS = done, auto/manual = the seller's auto TS tag)
@@ -639,6 +645,7 @@ let state = {
   bucketSort: { field: "gm", dir: "asc" }, zgSort: { field: "rate", dir: "desc" }, trendSortBy: "current", trendMetric: "manual",
   moveWeek: null, moveGm: null, moveQ: "", moveRto: "all", moveSort: { field: "name", dir: "asc" },
   cogsGm: null, cogsQ: "", cogsTarget: "all", cogsSort: { field: "target", dir: "asc" },
+  dcGm: null, dcQ: "", dcRule: "all", dcTs: "all", dcSort: { field: "n", dir: "desc" },
 };
 
 function sortRows(rows, field, dir, accessor){
@@ -796,6 +803,7 @@ function renderShell(){
   updateTsUntilPill();
   if(location.hash === "#rto" && state.tab !== "movement") openOwnerRto();
   else if(location.hash === "#cogs" && state.tab !== "cogs") openCogs();
+  else if(location.hash === "#damage" && state.tab !== "damage") openDamage();
   else renderTab();
 }
 
@@ -881,13 +889,14 @@ document.getElementById("appRoot").addEventListener("click", e=>{
   const sortEl = e.target.closest("[data-sort]");
   if(sortEl){
     const field = sortEl.dataset.sort;
-    const sortState = state.tab === "movement" ? state.moveSort : state.tab === "cogs" ? state.cogsSort : state.tab === "compliance" ? state.complianceSort : state.sort;
+    const sortState = state.tab === "movement" ? state.moveSort : state.tab === "cogs" ? state.cogsSort : state.tab === "damage" ? state.dcSort : state.tab === "compliance" ? state.complianceSort : state.sort;
     if(sortState.field === field) sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
     else { sortState.field = field; sortState.dir = field==="name" || field==="gm" || field==="target" ? "asc" : "desc"; }
     if(state.tab==="queue") renderBuckets();
     else if(state.tab==="compliance") renderCompliance();
     else if(state.tab==="movement") renderMovementTable();
     else if(state.tab==="cogs") renderCogsTable();
+    else if(state.tab==="damage") renderDamageTable();
     return;
   }
 
@@ -977,6 +986,8 @@ document.getElementById("appRoot").addEventListener("click", e=>{
       const rows = window._movementRowsForExport || [];
       const cols = window._movementColsForExport || [];
       downloadCsv(`rto_pnl_movement_${state.moveWeek||"week"}.csv`, rows, cols);
+    } else if(kind === "damage"){
+      downloadCsv(`damage_control.csv`, window._dcRowsForExport || [], DC_EXPORT_COLS);
     } else if(kind === "cogs"){
       downloadCsv(`cogs_suggestion.csv`, window._cogsRowsForExport || [], window._cogsColsForExport || []);
     } else if(kind === "roster-changes"){
@@ -1021,6 +1032,13 @@ function openCogs(){
   renderTab();
 }
 document.getElementById("cogsBtn").onclick = openCogs;
+// Damage control: header icon (or #damage on the site URL), not the tab bar.
+function openDamage(){
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));
+  state.tab = "damage";
+  renderTab();
+}
+document.getElementById("dcBtn").onclick = openDamage;
 
 function renderTab(){
   const root = document.getElementById("appRoot");
@@ -1028,6 +1046,7 @@ function renderTab(){
   else if(state.tab==="compliance") root.innerHTML = complianceTemplate();
   else if(state.tab==="movement") root.innerHTML = movementTemplate();
   else if(state.tab==="cogs") root.innerHTML = cogsTemplate();
+  else if(state.tab==="damage") root.innerHTML = damageTemplate();
   else if(state.tab==="roster") root.innerHTML = rosterTemplate();
   wireTab();
 }
@@ -2767,6 +2786,126 @@ function wireCogsTab(){
   });
 }
 
+// ================= DAMAGE CONTROL (header icon, not in the tab bar) =================
+// Built by the refresh (pipeline/damage_control.py -> data/damage_control.json): roster sellers tagged auto TS that trip
+// at least one damage-control rule. One row per account; every rule it trips is listed with the numbers behind it.
+const DC_HOW = {
+  spike: "Card 10773 daily Meta spend & GMV; last 2 complete days vs last 7 complete days (today is partial). No GMV in the last 2 days counts as a spike.",
+  paused: "Inferred: card 9483 shows no Meta spend yesterday and none today so far (last spend day from card 10773). Needs ≥ ₹1k spend in the last 7 days. No card has an explicit pause flag, so a budget cap or a disabled ad account looks the same.",
+  rto: "W1 S/GMV from card 10773 (W1 days), W1 RTO as on the dashboard (seller's best source). W1 RTO is still maturing, so it can move.",
+  bucket: "Dashboard buckets (Objective hit / Potential / Breakeven / Bucket Health). Missed and subjective hit use the COGS-view week shapes with the hit = PNL ≥ 5%.",
+  bh_out: "W1 spend & PNL as on the dashboard (card 11011 best source).",
+  pnl_drop: "W1 & W2 PNL as on the dashboard; spend ≥ ₹3k checked on W1.",
+  zero_orders: "Card 10773 daily spend & orders, consecutive complete days ending yesterday — caught on any day the dashboard refreshes, not just Monday.",
+  auto_streak: "Card 19132: an auto TS (system user) in each of W2 and W1, and W1 PNL below W2 PNL.",
+  cpm_ctr: "Card 10773 impressions & clicks: last 2 complete days vs the 14 days before. Needs ≥ 1,000 impressions in both windows so tiny accounts don't fire on noise.",
+};
+const DC_EXPORT_COLS = [
+  {key:"id",label:"Seller ID"},{key:"name",label:"Seller Name"},{key:"gm",label:"GM"},{key:"bucket",label:"Bucket"},
+  {key:"n",label:"# damage control rules"},{key:"rules",label:"Damage control rules"},{key:"details",label:"Why (all rules)"},
+  {key:"ts",label:"TS this week"},{key:"tsBy",label:"TS by"},{key:"sGmv7",label:"S/GMV last 7 days %"},{key:"sGmv2",label:"S/GMV last 2 days %"},
+  {key:"w1Spend",label:"W1 Spend"},{key:"w1Pnl",label:"W1 PNL %"},{key:"w2Pnl",label:"W2 PNL %"},{key:"adAccountId",label:"Ad Account"},
+];
+function dcRuleMeta(){ const m = {}; ((DAMAGE && DAMAGE.rules) || []).forEach(r=>m[r.id]=r); return m; }
+function dcTsState(s){ return s.hasManualTs ? "gm" : s.hasAutoTs ? "auto" : "none"; }
+function dcRows(){
+  if(!DAMAGE) return [];
+  const byId = {}; SELLERS.forEach(s=>{ if(!s.removedFromRoster) byId[s.id] = s; });
+  return DAMAGE.accounts.filter(a=>byId[a.id]).map(a=>({...a, s: byId[a.id], n: a.hits.length}));
+}
+function damageTemplate(){
+  const rm = dcRuleMeta(), all = dcRows();
+  const cnt = id=> all.filter(a=>a.hits.some(h=>h.r===id)).length;
+  const w = (DAMAGE && DAMAGE.windows) || {};
+  return `
+    <div class="controls owner-bar"><button class="btn-download" id="dcBackBtn">← Back to dashboard</button><b>Damage control</b><span class="ts-meta">auto TS tagged accounts only · opened from the header icon</span></div>
+    ${!DAMAGE ? `<div class="card"><div class="empty-bucket">Damage control data isn't available yet — it is built on the next refresh.</div></div>` : `
+    <div class="stats">
+      <div class="stat-tile"><div class="n mono">${DAMAGE.checked.toLocaleString("en-IN")}</div><div class="l">Auto TS tagged accounts checked</div></div>
+      <div class="stat-tile"><div class="n mono">${all.length.toLocaleString("en-IN")}</div><div class="l">In damage control</div><div class="cap">${DAMAGE.checked ? Math.round(100*all.length/DAMAGE.checked) : 0}% of checked · each account counted once</div></div>
+      <div class="stat-tile"><div class="n mono">${all.filter(a=>a.n>=2).length}</div><div class="l">2+ rules at once</div></div>
+      <div class="stat-tile"><div class="n mono">${all.filter(a=>!a.s.hasManualTs).length}</div><div class="l">No GM TS yet this week</div><div class="cap">${all.filter(a=>dcTsState(a.s)==="none").length} with no TS at all</div></div>
+    </div>
+    <div class="card caveat"><div class="caveat-body">
+      Windows: last 2 days <b>${escapeHtml(w.last2||"")}</b>, last 7 days <b>${escapeHtml(w.last7||"")}</b>, CPM/CTR baseline <b>${escapeHtml(w.base14||"")}</b>, W1 = <b>${escapeHtml((w.W1||"").slice(5))}</b>, W2 = <b>${escapeHtml((w.W2||"").slice(5))}</b>. S/GMV = Meta spend ÷ GMV (lower is better). Click a rule to filter.
+      <div class="dc-rules-wrap"><table class="movement cogs-table">
+        <thead><tr><th>Rule</th><th>Triggers when</th><th>Tracked?</th><th>How it's tracked</th><th>Accounts</th></tr></thead>
+        <tbody>${(DAMAGE.rules||[]).map(r=>`<tr data-dcrule="${r.id}" style="cursor:pointer">
+          <td class="wrap" style="min-width:130px"><b>${escapeHtml(r.label)}</b></td><td class="wrap" style="min-width:240px">${escapeHtml(r.text)}</td>
+          <td>${r.id==="paused" ? '<span title="Inferred from spend">Yes (inferred)</span>' : "Yes"}</td>
+          <td class="wrap ts-meta" style="min-width:300px">${escapeHtml(DC_HOW[r.id]||"")}</td><td class="mono"><b>${cnt(r.id)}</b></td></tr>`).join("")}</tbody>
+      </table></div>
+    </div></div>
+    <div class="controls">
+      <select class="field" id="dcGmSel"><option value="">All GMs</option>${GM_LIST.map(g=>`<option value="${escapeHtml(g)}" ${state.dcGm===g?'selected':''}>${escapeHtml(g)}</option>`).join("")}</select>
+      <select class="field" id="dcRuleSel"><option value="all">All rules</option>${(DAMAGE.rules||[]).map(r=>`<option value="${r.id}" ${state.dcRule===r.id?'selected':''}>${escapeHtml(r.label)}</option>`).join("")}</select>
+      <div class="seg" id="dcTsSeg"></div>
+      <input class="search" id="dcSearch" type="text" placeholder="Search seller name or ID…" value="${escapeHtml(state.dcQ)}">
+      <button class="btn-download" data-download="damage" title="Download the current view as CSV">⬇ CSV</button>
+    </div>
+    <div class="card movement-grid-wrap"><div id="dcTableWrap"></div></div>`}`;
+}
+function renderDamageTable(){
+  const wrap = document.getElementById("dcTableWrap"); if(!wrap) return;
+  const rm = dcRuleMeta();
+  let base = dcRows();
+  if(state.dcGm) base = base.filter(a=>a.s.gm===state.dcGm);
+  if(state.dcRule!=="all") base = base.filter(a=>a.hits.some(h=>h.r===state.dcRule));
+  if(state.dcQ){ const q = state.dcQ.toLowerCase(); base = base.filter(a=>(a.s.name||"").toLowerCase().includes(q) || a.id.includes(q) || (a.s.company||"").toLowerCase().includes(q)); }
+  const seg = document.getElementById("dcTsSeg");
+  if(seg){
+    const n = t=> base.filter(a=>t==="nogm" ? !a.s.hasManualTs : dcTsState(a.s)===t).length;
+    seg.innerHTML = [["all","All",base.length],["nogm","No GM TS",n("nogm")],["none","No TS",n("none")],["auto","Auto TS only",n("auto")],["gm","GM TS done",n("gm")]]
+      .map(([v,l,c])=>`<button data-v="${v}" class="${state.dcTs===v?'active':''}">${l} (${c})</button>`).join("");
+  }
+  let rows = state.dcTs==="all" ? base : base.filter(a=>state.dcTs==="nogm" ? !a.s.hasManualTs : dcTsState(a.s)===state.dcTs);
+  const acc = (a,f)=> f==="n" ? a.n*1e4 + (a.l7Spend||0)/1e3 : f==="name" ? a.s.name : f==="gm" ? a.s.gm : f==="bucket" ? (a.s.bucket||"") :
+    f==="ts" ? ({gm:2,auto:1,none:0})[dcTsState(a.s)] : f==="w1Pnl" ? a.s.w1Pnl : f==="w1Spend" ? a.s.w1Spend : a[f];
+  rows = sortRows(rows, state.dcSort.field, state.dcSort.dir, acc);
+  const tsTxt = s=> s.hasManualTs ? `GM TS${s.hasAutoTs ? " + auto" : ""}` : s.hasAutoTs ? "Auto TS only" : "No TS";
+  window._dcRowsForExport = rows.map(a=>({id:a.id, name:a.s.name, gm:a.s.gm, bucket:a.s.bucket ? (BUCKET_META[a.s.bucket]||{}).label||a.s.bucket : "",
+    n:a.n, rules:a.hits.map(h=>(rm[h.r]||{}).label||h.r).join(" | "), details:a.hits.map(h=>`${(rm[h.r]||{}).label||h.r}: ${h.t}`).join(" | "),
+    ts:tsTxt(a.s), tsBy:a.s.tsBy||"", sGmv7:a.sGmv7??"", sGmv2:a.sGmv2??"", w1Spend:a.s.w1Spend!=null?Math.round(a.s.w1Spend):"", w1Pnl:a.s.w1Pnl??"", w2Pnl:a.s.w2Pnl??"", adAccountId:a.s.adAccountId||""}));
+  if(!rows.length){ wrap.innerHTML = `<div class="empty-bucket">No accounts match this filter.</div>`; return; }
+  const th = (key,label,cls="")=>`<th data-sort="${key}" class="sortable ${cls}">${label}${sortArrow(key, state.dcSort)}</th>`;
+  const pn = (p,sp)=> p!=null && p!==0 ? `<span class="${pnlColorClass(p, sp)}">${p.toFixed(1)}%</span>` : '<span class="na">—</span>';
+  wrap.innerHTML = `<table class="movement cogs-table">
+    <thead><tr>${th("name","Seller")}${th("gm","GM")}${th("bucket","Bucket")}${th("n","Rules")}<th class="wrap" style="min-width:380px">Why it's in damage control</th>${th("ts","TS this week")}${th("sGmv7","S/GMV 7d")}${th("w1Spend","W1 spend")}${th("w1Pnl","W1 PNL")}</tr></thead>
+    <tbody>${rows.map(a=>{ const s = a.s, st = dcTsState(s);
+      return `<tr>
+        <td>${escapeHtml(s.name)}<div class="sid">${escapeHtml(s.id)}${copyIdBtn(s.id)}</div></td>
+        <td>${escapeHtml(s.gm)}</td>
+        <td>${s.bucket ? escapeHtml((BUCKET_META[s.bucket]||{}).label||s.bucket) : '<span class="na">—</span>'}</td>
+        <td class="mono"><b>${a.n}</b></td>
+        <td class="wrap">${a.hits.map(h=>`<div style="margin:2px 0"><b>${escapeHtml((rm[h.r]||{}).label||h.r)}</b> — ${escapeHtml(h.t)}</div>`).join("")}</td>
+        <td>${st==="gm" ? `<span class="clr-green">${tsTxt(s)}</span>` : st==="auto" ? tsTxt(s) : `<span class="clr-red">No TS</span>`}${s.tsBy && st==="gm" ? `<div class="ts-meta">${escapeHtml(s.tsBy)}</div>` : ""}</td>
+        <td class="mono">${a.sGmv7!=null ? a.sGmv7.toFixed(1)+"%" : '<span class="na">—</span>'}</td>
+        <td class="mono">${s.w1Spend ? fmtMoney(s.w1Spend) : "—"}</td>
+        <td class="mono">${pn(s.w1Pnl, s.w1Spend)}</td>
+      </tr>`; }).join("")}</tbody>
+  </table>`;
+}
+function wireDamageTab(){
+  renderDamageTable();
+  const back = document.getElementById("dcBackBtn");
+  if(back) back.onclick = ()=>{
+    state.tab = "queue";
+    document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active", x.dataset.t==="queue"));
+    try{ if(location.hash === "#damage") history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    renderTab();
+  };
+  const g = document.getElementById("dcGmSel"); if(g) g.onchange = e=>{ state.dcGm = e.target.value || null; renderDamageTable(); };
+  const r = document.getElementById("dcRuleSel"); if(r) r.onchange = e=>{ state.dcRule = e.target.value; renderDamageTable(); };
+  const q = document.getElementById("dcSearch"); if(q) q.oninput = e=>{ state.dcQ = e.target.value; renderDamageTable(); };
+  const seg = document.getElementById("dcTsSeg"); if(seg) seg.addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return; state.dcTs = b.dataset.v; renderDamageTable(); });
+  document.querySelectorAll("[data-dcrule]").forEach(tr=>tr.onclick = ()=>{
+    state.dcRule = state.dcRule===tr.dataset.dcrule ? "all" : tr.dataset.dcrule;
+    const sel = document.getElementById("dcRuleSel"); if(sel) sel.value = state.dcRule;
+    renderDamageTable(); document.getElementById("dcTableWrap").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+}
+
 // ================= ROSTER CHANGES TAB =================
 function rosterTemplate(){
   return `<div id="rosterBody"></div>`;
@@ -2825,23 +2964,26 @@ function wireTab(){
   else if(state.tab==="compliance") wireComplianceTab();
   else if(state.tab==="movement") wireMovementTab();
   else if(state.tab==="cogs") wireCogsTab();
+  else if(state.tab==="damage") wireDamageTab();
   else if(state.tab==="roster") renderRoster();
 }
 
 // ---------- data loading (plain JSON files, refreshed by the daily pipeline) ----------
 async function init(){
   try{
-    const [gmSellersMap, complianceMap, rosterMap, trendsMap, tagMap, legacyMap] = await Promise.all([
+    const [gmSellersMap, complianceMap, rosterMap, trendsMap, tagMap, legacyMap, damageMap] = await Promise.all([
       fetch('data/gm_sellers.json', {cache:"no-store"}).then(r=>r.json()),
       fetch('data/weekly_compliance.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>({})),
       fetch('data/roster_changes.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>({})),
       fetch('data/ts_trends.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
       fetch('data/tag_trends.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
       fetch('data/legacy_15228/weekly_compliance.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
+      fetch('data/damage_control.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
     ]);
     if(trendsMap) TS_TRENDS = trendsMap;
     if(tagMap) TAG_TRENDS = tagMap;
     if(legacyMap) LEGACY_WEEKS = legacyMap;
+    if(damageMap) DAMAGE = damageMap;
     const gmDocs = Object.entries(gmSellersMap).map(([id, data])=>({ id, data: () => data }));
     flattenSnapshot(gmDocs);
     COMPLIANCE_WEEKS = complianceMap;
