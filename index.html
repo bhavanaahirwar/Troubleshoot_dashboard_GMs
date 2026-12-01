@@ -2794,7 +2794,7 @@ const DC_HOW = {
   paused: "Inferred: card 9483 shows no Meta spend yesterday and none today so far (last spend day from card 10773). Needs ≥ ₹1k spend in the last 7 days. No card has an explicit pause flag, so a budget cap or a disabled ad account looks the same.",
   rto: "W1 S/GMV from card 10773 (W1 days), W1 RTO as on the dashboard (seller's best source). W1 RTO is still maturing, so it can move.",
   bucket: "Dashboard buckets (Objective hit / Potential / Breakeven / Bucket Health). Missed and subjective hit use the COGS-view week shapes with the hit = PNL ≥ 5%.",
-  bh_out: "W1 spend & PNL as on the dashboard (card 11011 best source).",
+  bh_out: "W1 & W2 spend and PNL as on the dashboard (card 11011 best source). W2 must be in the Bucket Health zone (spend ≥ ₹3k, PNL ≥ −20%).",
   pnl_drop: "W1 & W2 PNL as on the dashboard; spend ≥ ₹3k checked on W1.",
   zero_orders: "Card 10773 daily spend & orders, consecutive complete days ending yesterday — caught on any day the dashboard refreshes, not just Monday.",
   auto_streak: "Card 19132: an auto TS (system user) in each of W2 and W1, and W1 PNL below W2 PNL.",
@@ -2826,6 +2826,7 @@ function damageTemplate(){
       <div class="stat-tile"><div class="n mono">${all.filter(a=>a.n>=2).length}</div><div class="l">2+ rules at once</div></div>
       <div class="stat-tile"><div class="n mono">${all.filter(a=>!a.s.hasManualTs).length}</div><div class="l">No GM TS yet this week</div><div class="cap">${all.filter(a=>dcTsState(a.s)==="none").length} with no TS at all</div></div>
     </div>
+    ${dcLoadHtml()}
     <div class="card caveat"><div class="caveat-body">
       Windows: last 2 days <b>${escapeHtml(w.last2||"")}</b>, last 7 days <b>${escapeHtml(w.last7||"")}</b>, CPM/CTR baseline <b>${escapeHtml(w.base14||"")}</b>, W1 = <b>${escapeHtml((w.W1||"").slice(5))}</b>, W2 = <b>${escapeHtml((w.W2||"").slice(5))}</b>. S/GMV = Meta spend ÷ GMV (lower is better). Click a rule to filter.
       <div class="dc-rules-wrap"><table class="movement cogs-table">
@@ -2844,6 +2845,34 @@ function damageTemplate(){
       <button class="btn-download" data-download="damage" title="Download the current view as CSV">⬇ CSV</button>
     </div>
     <div class="card movement-grid-wrap"><div id="dcTableWrap"></div></div>`}`;
+}
+// Estimated GM TS load if every damage-control account needed a GM TS (DAMAGE.load, built by the refresh)
+function dcLoadHtml(){
+  const L = DAMAGE && DAMAGE.load; if(!L) return "";
+  const a = L.avg, fx = v=> (+v).toFixed(1);
+  const hist = Object.entries(L.hist||{}); const last = hist[hist.length-1];
+  const peak = hist.reduce((m,[k,v])=> v>m[1] ? [k,v] : m, ["",0]);
+  const rows = Object.entries(L.perGm).map(([gm,v])=>({gm, ...v, tot:v.gmElig+v.addWeek, totHard:v.gmElig+v.addHard}))
+    .sort((x,y)=> y.tot-x.tot);
+  const tile = (n,l,cap)=>`<div class="stat-tile"><div class="n mono">${n}</div><div class="l">${l}</div><div class="cap">${cap}</div></div>`;
+  const mult = (t,b)=> b ? `${(t/b).toFixed(1)}×` : "—";
+  return `<div class="card" style="padding:14px 16px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><b>Estimated GM TS load if damage control needs a GM TS</b>
+      <span class="ts-meta">per GM per week · ${L.gms} GMs · accounts already GM eligible (Zero GMV / Objective / Potential / Breakeven / BH) are not counted again</span></div>
+    <div class="stats" style="margin-top:10px">
+      ${tile(fx(a.gmElig), "GM eligible per GM now", `this week's GM list${last ? ` · GM TS done per GM ${last[1]} in ${last[0].slice(5)}, peak ${peak[1]} in ${peak[0].slice(5)}` : ""}`)}
+      ${tile("+"+fx(a.addToday), "Damage control, checked once", `${L.todayNew} new accounts for GMs today (of ${L.todayAccounts} flagged) → ${fx(a.gmElig+a.addToday)} per GM`)}
+      ${tile("+"+fx(a.addWeek), "Damage control, checked daily", `${L.weekNew} new accounts over 7 days (of ${L.weekAccounts} flagged) → <b>${fx(a.gmElig+a.addWeek)}</b> per GM (${mult(a.gmElig+a.addWeek, a.gmElig)})`)}
+      ${tile("+"+fx(a.addHard), "Without S/GMV spike & CPM/CTR", `${L.weekNewHard} new accounts over 7 days → ${fx(a.gmElig+a.addHard)} per GM (${mult(a.gmElig+a.addHard, a.gmElig)})`)}
+    </div>
+    <div class="ts-meta" style="margin:2px 0 10px">How: the rules are replayed as if checked every day for the last 7 days (flagged per day: ${(L.daily||[]).map(d=>`${new Date(d.d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})} ${d.n}`).join(" · ")}); each account counts once per week.
+      The S/GMV spike and CPM/CTR rules bring in most new accounts (${(L.newByRule||{}).spike||0} and ${(L.newByRule||{}).cpm_ctr||0}; ${(L.newOnlyRule||{}).spike||0} and ${(L.newOnlyRule||{}).cpm_ctr||0} trip only that rule). Rough estimate: uses this week's auto tag list and buckets for every day.</div>
+    <div class="dc-rules-wrap"><table class="movement cogs-table">
+      <thead><tr><th>GM</th><th>GM eligible now</th><th>GM TS done so far</th><th>+ Damage control (today)</th><th>+ Damage control (week)</th><th>Total per week</th><th>vs now</th><th>+ Without spike & CPM/CTR</th><th>Total (without)</th></tr></thead>
+      <tbody>${rows.map(r=>`<tr><td style="text-align:left !important">${escapeHtml(r.gm)}</td><td class="mono">${r.gmElig}</td><td class="mono">${r.gmDone}</td><td class="mono">+${r.addToday}</td><td class="mono">+${r.addWeek}</td><td class="mono"><b>${r.tot}</b></td><td class="mono">${mult(r.tot, r.gmElig)}</td><td class="mono">+${r.addHard}</td><td class="mono"><b>${r.totHard}</b></td></tr>`).join("")}
+      <tr><td style="text-align:left !important"><b>Average per GM</b></td><td class="mono"><b>${fx(a.gmElig)}</b></td><td></td><td class="mono"><b>+${fx(a.addToday)}</b></td><td class="mono"><b>+${fx(a.addWeek)}</b></td><td class="mono"><b>${fx(a.gmElig+a.addWeek)}</b></td><td class="mono">${mult(a.gmElig+a.addWeek, a.gmElig)}</td><td class="mono"><b>+${fx(a.addHard)}</b></td><td class="mono"><b>${fx(a.gmElig+a.addHard)}</b></td></tr></tbody>
+    </table></div>
+  </div>`;
 }
 function renderDamageTable(){
   const wrap = document.getElementById("dcTableWrap"); if(!wrap) return;
