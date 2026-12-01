@@ -751,7 +751,7 @@ function flattenSnapshot(gmDocs){
   let latest = null;
   gmDocs.forEach(doc=>{
     const d = doc.data();
-    if(!d) return;
+    if(!d || d.notGm) return;  // on the roster sheet but not a GM (e.g. Anshika Satpathy, 2026-12-01): left out of the dashboard
     if(d.gm && d.gm !== "Unassigned") gms.add(d.gm);  // blank-GM roster rows are not a GM; they stay in "All GMs"
     (d.sellers||[]).forEach(s=> sellers.push(s));
     if(d.updatedAt && (!latest || d.updatedAt > latest)) latest = d.updatedAt;
@@ -2868,7 +2868,7 @@ function dcLoadHtml(){
     <div class="ts-meta" style="margin:2px 0 10px">How: the rules are replayed as if checked every day for the last 7 days (flagged per day: ${(L.daily||[]).map(d=>`${new Date(d.d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})} ${d.n}`).join(" · ")}); each account counts once per week.
       The S/GMV spike and CPM/CTR rules bring in most new accounts (${(L.newByRule||{}).spike||0} and ${(L.newByRule||{}).cpm_ctr||0}; ${(L.newOnlyRule||{}).spike||0} and ${(L.newOnlyRule||{}).cpm_ctr||0} trip only that rule). Rough estimate: uses this week's auto tag list and buckets for every day.</div>
     <div class="dc-rules-wrap"><table class="movement cogs-table">
-      <thead><tr><th>GM</th><th>GM eligible now</th><th>GM TS done so far</th><th>+ Damage control (today)</th><th>+ Damage control (week)</th><th>Total per week</th><th>vs now</th><th>+ Without spike & CPM/CTR</th><th>Total (without)</th></tr></thead>
+      <thead><tr><th>GM</th><th>GM eligible now</th><th>GM TS done so far</th><th title="Extra accounts flagged today that are not already GM eligible">+ Damage control<br>(checked once, today)</th><th title="Extra accounts if checked every day for 7 days, each counted once">+ Damage control<br>(checked daily, week)</th><th title="GM eligible now + damage control (week)">Total per week<br>(all 9 rules)</th><th>vs now</th><th title="Extra accounts over the week if the S/GMV spike and CPM / CTR shock rules are left out">+ Damage control (week),<br>excl. S/GMV spike & CPM/CTR</th><th title="GM eligible now + the column before">Total per week,<br>excl. those 2 rules</th></tr></thead>
       <tbody>${rows.map(r=>`<tr><td style="text-align:left !important">${escapeHtml(r.gm)}</td><td class="mono">${r.gmElig}</td><td class="mono">${r.gmDone}</td><td class="mono">+${r.addToday}</td><td class="mono">+${r.addWeek}</td><td class="mono"><b>${r.tot}</b></td><td class="mono">${mult(r.tot, r.gmElig)}</td><td class="mono">+${r.addHard}</td><td class="mono"><b>${r.totHard}</b></td></tr>`).join("")}
       <tr><td style="text-align:left !important"><b>Average per GM</b></td><td class="mono"><b>${fx(a.gmElig)}</b></td><td></td><td class="mono"><b>+${fx(a.addToday)}</b></td><td class="mono"><b>+${fx(a.addWeek)}</b></td><td class="mono"><b>${fx(a.gmElig+a.addWeek)}</b></td><td class="mono">${mult(a.gmElig+a.addWeek, a.gmElig)}</td><td class="mono"><b>+${fx(a.addHard)}</b></td><td class="mono"><b>${fx(a.gmElig+a.addHard)}</b></td></tr></tbody>
     </table></div>
