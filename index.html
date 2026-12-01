@@ -716,7 +716,11 @@ function lastTsHtml(s, detail){
 }
 function tsStatusHtml(s, detail, inZg){
   const et = inZg ? "manual" : eligType(s);
-  const tag = et==="auto" ? '<span class="elig-tag" title="Tagged auto in the auto-TS program">AUTO-ELIGIBLE</span>' : "";
+  const mand = !!s.gmMandate;   // Zero GMV / Objective / Potential / Breakeven / BH: the GM must log a TS (card 19132 rules)
+  const why = isZG(s) ? "Zero GMV" : ((BUCKET_META[s.bucket]||{}).label || "This bucket");
+  const tag = et==="auto" ? (mand
+    ? '<span class="elig-tag" title="Tagged auto, but this bucket is a GM mandate: the GM must log a TS">AUTO TAG · GM MANDATE</span>'
+    : '<span class="elig-tag" title="Tagged auto in the auto-TS program">AUTO-ELIGIBLE</span>') : "";
   if(!s.eligible && !isZG(s)){
     if(s.hasManualTs) return `<span class="status-pill done">GM TS logged</span><div class="ts-meta">Seller not eligible this week; counts toward Total compliance of GM</div>`;
     if(s.tsType) return `<span class="status-pill muted">Not counted</span><div class="ts-meta">${s.tsType==='auto_ts'?'Auto':'Manual'} TS logged ${escapeHtml(s.tsDate||'')}, but seller isn't TS-eligible this week</div>`;
@@ -725,9 +729,10 @@ function tsStatusHtml(s, detail, inZg){
   if(s.tsDone){
     const by = s.tsBy || (s.tsType==='manual_ts' ? '' : 'Hitesh Agarwal');
     const gmTodo = s.gmReq && !s.gmDone ? `<span class="status-pill pending" style="margin-left:4px">GM TS pending</span>` : "";
-    return `<span class="status-pill done">Done${s.tsType==='auto_ts'?'<span class="ts-type">AUTO</span>':''}</span>${gmTodo}${tag}<div class="ts-meta">${detail?'by ':''}${escapeHtml(by)}${detail?' on ':' · '}${escapeHtml(s.tsDate||'')}${gmTodo && detail ? ' — this bucket needs a TS from the GM too' : ''}</div>`;
+    return `<span class="status-pill done">Done${s.tsType==='auto_ts'?'<span class="ts-type">AUTO</span>':''}</span>${gmTodo}${tag}<div class="ts-meta">${detail?'by ':''}${escapeHtml(by)}${detail?' on ':' · '}${escapeHtml(s.tsDate||'')}${gmTodo ? ` — ${escapeHtml(why)} is a GM mandate, GM TS still needed` : ''}</div>`;
   }
-  if(s.gmReq !== undefined && s.hasAutoTs) return `<span class="status-pill pending">Pending</span>${tag}<div class="ts-meta">Auto TS done ${escapeHtml(s.tsDate||'')} — this bucket needs a TS from the GM</div>`;
+  if(s.gmReq !== undefined && s.hasAutoTs) return `<span class="status-pill pending">Pending</span>${tag}<div class="ts-meta">Auto TS done ${escapeHtml(s.tsDate||'')} — ${escapeHtml(why)} needs a TS from the GM</div>`;
+  if(mand) return `<span class="status-pill pending">Pending</span>${tag}<div class="ts-meta">${escapeHtml(why)} is a GM mandate — GM TS needed${et==="auto" ? " (an auto TS also counts for auto tag compliance)" : ""}</div>`;
   if(s.tsType==='auto_ts') return `<span class="status-pill pending">Pending</span>${tag}<div class="ts-meta">Auto TS done ${escapeHtml(s.tsDate||'')} — ${detail?'this bucket requires a manual TS too':'manual still required'}</div>`;
   if(et==="auto") return `<span class="status-pill pending">Auto pending</span>${tag}<div class="ts-meta">Awaiting auto TS — not on GM</div>`;
   return `<span class="status-pill pending">Pending</span>`;
@@ -1079,11 +1084,18 @@ function passesFilter(s, inZg){
   const isZeroGmv = s.zeroGmv && s.zeroGmv.isZeroGmv;
   if(state.scope==="eligible" && !s.eligible && !isZeroGmv) return false;
   if(state.tsKind!=="all"){
-    const k = inZg ? "manual" : (eligType(s) || (isZeroGmv ? "manual" : null));
-    if(k !== state.tsKind) return false;
+    if(s.gmReq !== undefined && !inZg){
+      // Manual (GM) = the GM's list (manual tag + auto-tag mandate sellers); Auto = auto-tag sellers
+      if(state.tsKind === "manual" ? !gmEligS(s) : eligType(s) !== "auto") return false;
+    } else {
+      const k = inZg ? "manual" : (eligType(s) || (isZeroGmv ? "manual" : null));
+      if(k !== state.tsKind) return false;
+    }
   }
-  if(state.tsStatus==="pending" && s.tsDone) return false;
-  if(state.tsStatus==="done" && !s.tsDone) return false;
+  // a GM-mandate seller stays "pending" until the GM logs a TS, even if an auto TS is done
+  const doneV = s.gmReq !== undefined ? (inZg ? s.hasManualTs : (s.gmReq ? s.gmDone && s.tsDone : s.tsDone)) : s.tsDone;
+  if(state.tsStatus==="pending" && doneV) return false;
+  if(state.tsStatus==="done" && !doneV) return false;
   return true;
 }
 
