@@ -681,7 +681,11 @@ function saveSelfLog(map){
   try{ localStorage.setItem(SELF_LOG_KEY, JSON.stringify({[selfLogWeek()]: map})); }catch(e){}
 }
 let SELF_LOG = loadSelfLog();
-function isGmPending(s, inZg){ return !s.tsDone && (inZg || eligType(s) === "manual"); }
+// GM-eligible (card 19132 rules, 2026-12-01): manual-tag sellers + auto-tag Zero GMV / Objective / Potential / Breakeven /
+// BH sellers (GM mandate). Done for the GM: mandate sellers need a TS by a person, other manual-tag sellers any TS.
+function gmEligS(s){ return s.gmReq !== undefined ? !!(s.eligible && s.gmReq) : !!(s.eligible && eligType(s) === "manual"); }
+function gmPendS(s){ return s.gmReq !== undefined ? gmEligS(s) && !s.gmDone : gmEligS(s) && !s.tsDone; }
+function isGmPending(s, inZg){ return s.gmReq !== undefined ? (inZg ? !s.hasManualTs : gmPendS(s)) : !s.tsDone && (inZg || eligType(s) === "manual"); }
 function selfLogHtml(s, inZg){
   if(!isGmPending(s, inZg)) return "";
   return `<label class="self-log" title="Your own note for today, saved only on this device. The official status updates on the next refresh."><input type="checkbox" data-selflog="${escapeHtml(s.id)}" ${SELF_LOG[s.id] ? "checked" : ""}> TS logged</label>`;
@@ -693,6 +697,7 @@ function rateCell(r){ return r==null ? '<span class="na">—</span>' : `<span cl
 function pendCell(n){ return n==null ? '<span class="na">—</span>' : `<span class="pend-num mono ${n ? '' : 'zero'}">${n}</span>`; }
 function eligLabel(s){
   const et = eligType(s);
+  if(et==="auto" && s.gmReq) return "Auto (tagged auto) — counted in auto TS, and the GM must also log a TS (" + (isZG(s) ? "Zero GMV" : "performance bucket") + ")";
   if(et==="auto") return "Auto (tagged auto in the auto-TS program)";
   if(et==="manual" && isZG(s)) return "Manual (GM) — Zero GMV: needs a manual TS from the GM";
   if(et==="manual") return s.autoTag ? "Manual (GM) — tagged auto, but this bucket needs a manual TS" : "Manual (GM)";
@@ -719,8 +724,10 @@ function tsStatusHtml(s, detail, inZg){
   }
   if(s.tsDone){
     const by = s.tsBy || (s.tsType==='manual_ts' ? '' : 'Hitesh Agarwal');
-    return `<span class="status-pill done">Done${s.tsType==='auto_ts'?'<span class="ts-type">AUTO</span>':''}</span>${tag}<div class="ts-meta">${detail?'by ':''}${escapeHtml(by)}${detail?' on ':' · '}${escapeHtml(s.tsDate||'')}</div>`;
+    const gmTodo = s.gmReq && !s.gmDone ? `<span class="status-pill pending" style="margin-left:4px">GM TS pending</span>` : "";
+    return `<span class="status-pill done">Done${s.tsType==='auto_ts'?'<span class="ts-type">AUTO</span>':''}</span>${gmTodo}${tag}<div class="ts-meta">${detail?'by ':''}${escapeHtml(by)}${detail?' on ':' · '}${escapeHtml(s.tsDate||'')}${gmTodo && detail ? ' — this bucket needs a TS from the GM too' : ''}</div>`;
   }
+  if(s.gmReq !== undefined && s.hasAutoTs) return `<span class="status-pill pending">Pending</span>${tag}<div class="ts-meta">Auto TS done ${escapeHtml(s.tsDate||'')} — this bucket needs a TS from the GM</div>`;
   if(s.tsType==='auto_ts') return `<span class="status-pill pending">Pending</span>${tag}<div class="ts-meta">Auto TS done ${escapeHtml(s.tsDate||'')} — ${detail?'this bucket requires a manual TS too':'manual still required'}</div>`;
   if(et==="auto") return `<span class="status-pill pending">Auto pending</span>${tag}<div class="ts-meta">Awaiting auto TS — not on GM</div>`;
   return `<span class="status-pill pending">Pending</span>`;
@@ -1090,18 +1097,19 @@ function renderQueueStats(){
   const manE = eligible.filter(s=>eligType(s)==="manual");
   const v19 = curSrc() === "19132";
   const autoD = autoE.filter(s=> v19 ? s.tsDone : s.hasAutoTs).length;
-  const manD = manE.filter(s=>s.tsDone).length;
-  const manGm = v19 ? manE.filter(s=>s.hasManualTs).length : manD;
-  const manOnAuto = autoE.filter(s=>s.hasManualTs).length;
+  const gmE = eligible.filter(gmEligS);
+  const manD = gmE.filter(s=> !gmPendS(s)).length;
+  const manGm = v19 ? gmE.filter(s=> s.gmDone).length : manD;
+  const manOnAuto = autoE.filter(s=> s.hasManualTs && !gmEligS(s)).length;
   const manOnNotElig = scoped.filter(s=>!s.eligible && s.hasManualTs).length;
   const pctTxt = (a,b)=>{ const p = pctOrNull(a,b); return p==null ? "—" : p+"%"; };
   const tiles = [
     {n:eligible.length, l:"Eligible for TS", cap:`${autoE.length} auto · ${manE.length} manual — ${state.gm || "All GMs"}${state.gc != null ? " · GC " + (state.gc || "not set") : ""}`},
     {n:pctTxt(done.length, eligible.length), l:"Total compliance", cap:`${done.length}/${eligible.length} done · ${doneManual} manual TS · ${doneAuto} auto TS`},
-    {n:pctTxt(manD, manE.length), l:"Manual TS compliance", cap:`${manD}/${manE.length} manual-eligible done`},
-    {n:pctTxt(manGm+manOnAuto+manOnNotElig, manE.length), l:"Total compliance of GM", cap:`(${manGm} + ${manOnAuto} on auto-eligible + ${manOnNotElig} on not eligible) / ${manE.length}${v19 ? " · TS logged by the GM" : ""}`},
+    {n:pctTxt(manD, gmE.length), l:v19 ? "GM TS compliance" : "Manual TS compliance", cap:v19 ? `${manD}/${gmE.length} GM-eligible done (${manE.length} manual tag + ${gmE.length - manE.length} auto tag in a GM-mandate bucket)` : `${manD}/${manE.length} manual-eligible done`},
+    {n:pctTxt(manGm+manOnAuto+manOnNotElig, gmE.length), l:"Total compliance of GM", cap:`(${manGm} + ${manOnAuto} on other auto-tag + ${manOnNotElig} on not eligible) / ${gmE.length}`},
     {n:pctTxt(autoD, autoE.length), l:"Auto TS compliance", cap:`${autoD}/${autoE.length} auto TS done`},
-    {n:manE.length-manD, l:"GM pending", cap:`+ ${autoE.length-autoD} awaiting auto TS (not on GM)${(()=>{ const m = scoped.filter(s=>s.eligible && isGmPending(s, false) && SELF_LOG[s.id]).length; return m ? ` · ${m} ticked "TS logged" by you` : ""; })()}`},
+    {n:gmE.length-manD, l:"GM pending", cap:`+ ${autoE.length-autoD} awaiting auto TS (not on GM)${(()=>{ const m = scoped.filter(s=>s.eligible && isGmPending(s, false) && SELF_LOG[s.id]).length; return m ? ` · ${m} ticked "TS logged" by you` : ""; })()}`},
   ];
   const el = document.getElementById("statsRow");
   if(el) el.innerHTML = tiles.map(t=>`<div class="stat-tile"><div class="n mono">${t.n}</div><div class="l">${t.l}</div>${t.cap?`<div class="cap">${t.cap}</div>`:""}</div>`).join("");
@@ -1118,7 +1126,7 @@ function renderGcStrip(){
     const g = s.gc || "";
     const c = gcs[g] || (gcs[g] = {elig:0, pend:0});
     if(s.eligible) c.elig++;
-    if(eligType(s)==="manual" && !s.tsDone) c.pend++;
+    if(gmPendS(s)) c.pend++;
   });
   if(state.gc != null && !(state.gc in gcs)) state.gc = null;
   const keys = Object.keys(gcs).sort((a,b)=> (gcs[b].pend - gcs[a].pend) || a.localeCompare(b));
@@ -1133,12 +1141,12 @@ function renderGmSidebar(){
   if(!el) return;
   const q = (document.getElementById("gmSearch").value||"").toLowerCase();
   const list = GM_LIST.filter(g=>g.toLowerCase().includes(q));
-  const totalPending = SELLERS.filter(s=>eligType(s)==="manual" && !s.tsDone).length;
+  const totalPending = SELLERS.filter(gmPendS).length;
   const overallRow = `<button class="gm-row overall-row ${!state.gm?'active':''}" data-gm="__all__">
       <span class="name">All GMs (Overall)</span><span class="badge">${totalPending||""}</span>
     </button>`;
   el.innerHTML = overallRow + list.map(g=>{
-    const pending = SELLERS.filter(s=>s.gm===g && eligType(s)==="manual" && !s.tsDone).length;
+    const pending = SELLERS.filter(s=>s.gm===g && gmPendS(s)).length;
     return `<button class="gm-row ${state.gm===g?'active':''}" data-gm="${escapeHtml(g)}">
       <span class="name">${escapeHtml(g)}</span><span class="badge">${pending||""}</span>
     </button>`;
@@ -1399,26 +1407,42 @@ const COMPLIANCE_SORT_COLS = [
   {key:"manualRate", label:"Manual TS compliance"}, {key:"gmRate", label:"Total compliance of GM"}, {key:"gmPending", label:"Pending TS for GM"},
   {key:"autoEligible", label:"Total auto TS eligible", sep:true}, {key:"autoDone", label:"Total auto TS done"}, {key:"autoRate", label:"Auto TS compliance"},
 ];
+// Card 19132 rules (2026-12-01): GM eligible = manual tag + auto-tag sellers in a GM-mandate bucket (Zero GMV / Objective /
+// Potential / Breakeven / BH); auto columns = auto tag; plus who logged the TS on eligible sellers.
+const COMPLIANCE_COLS_19132 = [
+  {key:"gm", label:"GM names"},
+  {key:"eligible", label:"Total eligible sellers for TS"}, {key:"done", label:"Total TS done till now"}, {key:"rate", label:"Total compliance"},
+  {key:"manualEligible", label:"GM eligible (manual tag + mandate)", sep:true, tip:"Manual-tag eligible sellers + auto-tag sellers in Zero GMV / Objective / Potential / Breakeven / BH (the GM must log a TS)"}, {key:"gmEligAuto", label:"of which auto tag"},
+  {key:"gmDone", label:"Total", sep:true}, {key:"gmOnManualV", label:"Out of GM eligible"}, {key:"manualOnAuto", label:"Out of other auto tag"}, {key:"manualOnNotElig", label:"Out of not eligible"},
+  {key:"manualRate", label:"GM TS compliance", sep:true}, {key:"gmRate", label:"Total compliance of GM"}, {key:"gmPending", label:"Pending TS for GM"},
+  {key:"autoEligible", label:"Auto tag eligible", sep:true}, {key:"autoDone", label:"Auto tag TS done"}, {key:"autoRate", label:"Auto tag compliance"},
+  {key:"lgA", label:"Auto TS only", sep:true}, {key:"lgM", label:"GM TS only"}, {key:"lgB", label:"Both"},
+];
+function complianceCols(doc){ return doc && doc.tsSource === "19132" && doc.totalGmEligible != null ? COMPLIANCE_COLS_19132 : COMPLIANCE_SORT_COLS; }
 // Total = C/B · Manual TS = G/F · Total of GM = (G+H)/F · Auto TS = M/L (column letters from the owner's sheet layout)
 function complianceRowFromGm(g){
   const split = g.autoEligible != null;
-  const onAuto = split ? (g.manualOnAuto ?? 0) : null;
+  const v19 = g.gmEligible != null;
+  const onAuto = split ? (v19 ? (g.gmOnOtherAuto ?? 0) : (g.manualOnAuto ?? 0)) : null;
   const onNotElig = split ? (g.manualOnNotEligible ?? 0) : null;
+  const gE = v19 ? g.gmEligible : g.manualEligible, gD = v19 ? g.gmDoneElig : g.manualDone, gL = v19 ? g.gmDoneElig : gmOnMan(g);
   return {...g, doneManual: g.doneManual||0, doneAuto: g.doneAuto||0, pending: g.eligible-g.done, rate: g.eligible ? Math.round(g.done/g.eligible*100) : 0,
-    manualEligible: split ? g.manualEligible : null, manualDone: split ? g.manualDone : null, manualOnAuto: onAuto,
-    manualOnNotElig: onNotElig, gmOnManualV: split ? gmOnMan(g) : null,
-    gmDone: split ? gmOnMan(g) + onAuto + onNotElig : null,
-    manualRate: split ? pctOrNull(g.manualDone, g.manualEligible) : null,
-    gmRate: split ? pctOrNull(gmOnMan(g) + onAuto + onNotElig, g.manualEligible) : null,
+    manualEligible: split ? gE : null, manualDone: split ? gD : null, manualOnAuto: onAuto, gmEligAuto: v19 ? g.gmEligibleAuto : null,
+    manualOnNotElig: onNotElig, gmOnManualV: split ? gL : null,
+    gmDone: split ? gL + onAuto + onNotElig : null,
+    manualRate: split ? pctOrNull(gD, gE) : null,
+    gmRate: split ? pctOrNull(gL + onAuto + onNotElig, gE) : null,
     autoEligible: split ? g.autoEligible : null, autoDone: split ? g.autoDone : null, autoRate: split ? pctOrNull(g.autoDone, g.autoEligible) : null,
-    gmPending: split ? g.manualEligible - g.manualDone : null};
+    gmPending: split ? gE - gD : null,
+    lgA: v19 ? g.loggedAutoOnly : null, lgM: v19 ? g.loggedManualOnly : null, lgB: v19 ? g.loggedBoth : null};
 }
 function complianceRowHtml(g, cls){
+  const v19 = g.gmEligible != null;
   return `<tr${cls?` class="${cls}"`:''}><td>${escapeHtml(g.gm)}</td>
     <td class="mono">${g.eligible}</td><td class="mono">${g.done}</td><td>${rateCell(g.rate)}</td>
-    <td class="grp-sep">${numCell(g.manualEligible)}</td><td class="gm-total">${numCell(g.gmDone)}</td><td>${numCell(g.gmOnManualV)}</td><td>${numCell(g.manualOnAuto)}</td><td${g.manualOnRemoved!=null?` title="${g.manualOnNotEligibleOwn||0} own-bucket sellers not eligible + ${g.manualOnRemoved} removed from roster this week + ${g.manualOnOtherBucket||0} outside their bucket (TS logged by this GM)"`:''}>${numCell(g.manualOnNotElig)}</td>
-    <td>${rateCell(g.manualRate)}</td><td>${rateCell(g.gmRate)}</td><td>${pendCell(g.gmPending)}</td>
-    <td class="grp-sep">${numCell(g.autoEligible)}</td><td>${numCell(g.autoDone)}</td><td>${rateCell(g.autoRate)}</td></tr>`;
+    <td class="grp-sep">${numCell(g.manualEligible)}</td>${v19 ? `<td>${numCell(g.gmEligAuto)}</td>` : ""}<td class="${v19 ? "grp-sep " : ""}gm-total">${numCell(g.gmDone)}</td><td>${numCell(g.gmOnManualV)}</td><td>${numCell(g.manualOnAuto)}</td><td${g.manualOnRemoved!=null?` title="${g.manualOnNotEligibleOwn||0} own-bucket sellers not eligible + ${g.manualOnRemoved} removed from roster this week + ${g.manualOnOtherBucket||0} outside their bucket (TS logged by this GM)"`:''}>${numCell(g.manualOnNotElig)}</td>
+    <td${v19 ? ' class="grp-sep"' : ""}>${rateCell(g.manualRate)}</td><td>${rateCell(g.gmRate)}</td><td>${pendCell(g.gmPending)}</td>
+    <td class="grp-sep">${numCell(g.autoEligible)}</td><td>${numCell(g.autoDone)}</td><td>${rateCell(g.autoRate)}</td>${v19 ? `<td class="grp-sep">${numCell(g.lgA)}</td><td>${numCell(g.lgM)}</td><td>${numCell(g.lgB)}</td>` : ""}</tr>`;
 }
 const BREAKDOWN_BUCKETS = ["objective_hit","potential","breakeven_potential","bucket_health"];
 // grouped columns: Total potentials = Potential + Breakeven Potential; Total BH = all four performance buckets
@@ -1439,7 +1463,7 @@ function breakdownCounts(list){
   BREAKDOWN_BUCKETS.forEach(bk=> c[bk+"_t"] = list.filter(s=>s.bucket===bk).length);
   Object.keys(BK_GROUPS).forEach(g=>{
     const ss = list.filter(s=> bkMembers(g).includes(s.bucket));
-    const d = ss.filter(s=>s.tsDone).length;
+    const d = ss.filter(s=> s.gmReq !== undefined ? s.gmDone : s.tsDone).length;
     c[g+"_t"] = ss.length; c[g+"_d"] = d; c[g+"_p"] = ss.length - d; c[g+"_r"] = ss.length ? Math.round(d / ss.length * 100) : null;
   });
   return c;
@@ -1478,6 +1502,7 @@ function weekTotalsAsGm(doc){
     manualEligible: split ? sum("manualEligible") : null, manualDone: split ? sum("manualDone") : null,
     gmOnManual: split && gs.every(g=> g.gmOnManual != null) ? sum("gmOnManual") : null,
     manualOnAuto: split ? sum("manualOnAuto") : null, manualOnNotEligible: split ? sum("manualOnNotEligible") : null,
+    ...(split && gs.every(g=> g.gmEligible != null) ? {gmEligible: sum("gmEligible"), gmDoneElig: sum("gmDoneElig"), gmOnOtherAuto: sum("gmOnOtherAuto")} : {}),
     zeroGmvEligible: sum("zeroGmvEligible"), zeroGmvDone: sum("zeroGmvDone")};
 }
 function weekShort(wk){ return "W" + wk.split("-W")[1]; }
@@ -1494,13 +1519,17 @@ function trendGmData(wk, key){
 const LOW_MANUAL = 70;   // a full week under this counts as a "low week"
 const TREND_METRICS = {
   manual: {label: "Manual TS", title: "Manual TS compliance",
-    note: "Each tile = manual TS compliance that week: manual-eligible sellers that got a TS ÷ all manual-eligible sellers, with the number still pending. From W40 the weeks follow card 19132: manual-eligible = sellers tagged manual that week, and any TS counts.",
+    note: "Each tile = GM TS compliance that week: GM-eligible sellers done ÷ all GM-eligible sellers, with the number still pending. From W40 (card 19132): GM-eligible = manual-tag sellers + auto-tag sellers in Zero GMV / Objective / Potential / Breakeven / BH; those mandate buckets need a TS from the GM, other manual-tag sellers any TS.",
     has: g=> g.manualEligible != null,
-    pt: g=> !g || !g.manualEligible ? null : {done: g.manualDone, elig: g.manualEligible, pending: g.manualEligible - g.manualDone}},
+    pt: g=> !g || !g.manualEligible ? null : g.gmEligible != null
+      ? {done: g.gmDoneElig, elig: g.gmEligible, pending: g.gmEligible - g.gmDoneElig}
+      : {done: g.manualDone, elig: g.manualEligible, pending: g.manualEligible - g.manualDone}},
   gm: {label: "Total compliance of GM", title: "Total compliance of GM",
     note: "Each tile = total compliance of GM that week: TS done by the GM (on manual-eligible + auto-eligible + not-eligible sellers) ÷ manual-eligible sellers, with the manual-eligible sellers still pending. Can go over 100%.",
     has: g=> g.manualEligible != null,
-    pt: g=> !g || !g.manualEligible ? null : {done: gmOnMan(g) + (g.manualOnAuto||0) + (g.manualOnNotEligible||0), elig: g.manualEligible, pending: g.manualEligible - g.manualDone}},
+    pt: g=> !g || !g.manualEligible ? null : g.gmEligible != null
+      ? {done: g.gmDoneElig + (g.gmOnOtherAuto||0) + (g.manualOnNotEligible||0), elig: g.gmEligible, pending: g.gmEligible - g.gmDoneElig}
+      : {done: gmOnMan(g) + (g.manualOnAuto||0) + (g.manualOnNotEligible||0), elig: g.manualEligible, pending: g.manualEligible - g.manualDone}},
   zg: {label: "Zero GMV", title: "Zero GMV compliance",
     note: "Each tile = Zero GMV compliance that week: Monday Zero GMV task sellers that got a TS ÷ all Zero GMV task sellers, with the number still pending.",
     has: g=> g.zeroGmvEligible != null,
@@ -1581,9 +1610,10 @@ function openTrendPoint(wk, key){
   const g = trendGmData(wk, key);
   if(!g) return;
   const doc = COMPLIANCE_WEEKS[wk];
-  const split = g.manualEligible != null;
-  const onAuto = g.manualOnAuto || 0, onNot = g.manualOnNotEligible || 0;
-  const gmDone = split ? gmOnMan(g) + onAuto + onNot : null;
+  const split = g.manualEligible != null, v19 = g.gmEligible != null;
+  const onAuto = (v19 ? g.gmOnOtherAuto : g.manualOnAuto) || 0, onNot = g.manualOnNotEligible || 0;
+  const gE = v19 ? g.gmEligible : g.manualEligible, gD = v19 ? g.gmDoneElig : g.manualDone, gL = v19 ? g.gmDoneElig : gmOnMan(g);
+  const gmDone = split ? gL + onAuto + onNot : null;
   const row = (l, v)=> `<div><label>${l}</label><div class="mono">${v==null?'—':v}</div></div>`;
   const rate = (a,b)=> b ? Math.round(a/b*100) + "%" : "—";
   detailScrim.innerHTML = `
@@ -1592,14 +1622,14 @@ function openTrendPoint(wk, key){
       <div class="detail-meta">${escapeHtml(doc.dateRange||'')}${wk===trendWeekKeys().slice(-1)[0]?' · in progress':''}</div>
       <div class="detail-grid">
         ${row("Total compliance", rate(g.done, g.eligible))}
-        ${row("Total compliance of GM", split ? rate(gmDone, g.manualEligible) : null)}
+        ${row("Total compliance of GM", split ? rate(gmDone, gE) : null)}
         ${row("Eligible sellers", g.eligible)}
         ${row("TS done", `${g.done} (${g.doneManual||0} manual · ${g.doneAuto||0} auto)`)}
         ${row("Pending", g.eligible - g.done)}
-        ${row("Manual TS compliance", split ? rate(g.manualDone, g.manualEligible) : null)}
-        ${row("Manual eligible", split ? g.manualEligible : null)}
-        ${row("TS done by GM", split ? `${gmDone} (${gmOnMan(g)} manual-eligible + ${onAuto} auto-eligible + ${onNot} not eligible)` : null)}
-        ${row("Pending TS for GM", split ? g.manualEligible - g.manualDone : null)}
+        ${row(v19 ? "GM TS compliance" : "Manual TS compliance", split ? rate(gD, gE) : null)}
+        ${row(v19 ? "GM eligible" : "Manual eligible", split ? gE : null)}
+        ${row("TS done by GM", split ? `${gmDone} (${gL} ${v19 ? "GM" : "manual"}-eligible + ${onAuto} ${v19 ? "other auto tag" : "auto-eligible"} + ${onNot} not eligible)` : null)}
+        ${row("Pending TS for GM", split ? gE - gD : null)}
         ${row("Auto TS", split ? `${g.autoDone ?? '—'}/${g.autoEligible ?? '—'} done` : null)}
         ${row("Zero GMV", g.zeroGmvEligible != null ? `${g.zeroGmvDone}/${g.zeroGmvEligible} done` : null)}
       </div>
@@ -1950,7 +1980,8 @@ function tgPoint(wk, gm){
   const w = (TAG_TRENDS.weeks||{})[wk]; if(!w) return null;
   if(gm === "__all__") return w;
   const r = (w.byGm||{})[gm]; if(!r) return null;
-  return {elig: [r[2] + r[3], r[2], r[3]], done: [r[4] + r[5], r[4], r[5]], gmLogged: r[6], gms: 1, roster: r[0], rosterAuto: r[1]};
+  return {elig: [r[2] + r[3], r[2], r[3]], done: [r[4] + r[5], r[4], r[5]], gmLogged: r[6], gms: 1, roster: r[0], rosterAuto: r[1],
+    gmElig: r[7] != null ? [r[7], null, null] : null, gmDone: r[8] != null ? [r[8], null, null] : null, logged: r[9] != null ? [r[9], r[10], r[11]] : null};
 }
 function tgLine(pts, color){
   const ok = pts.filter(p=> p.y != null);
@@ -2010,22 +2041,39 @@ function tgChartWeekly(gm){
   }).filter(Boolean);
   return tgDualChart(groups, {W: 980, lTitle: "TS done", rTitle: "Compliance", rUnit: "%", rMax: 100, aria: "TS done and compliance by auto TS tag, week by week"});
 }
+// GM effort: average GM-eligible sellers per GM vs average GM-eligible sellers the GM got done, + GM TS compliance %
+const tgAvg = (v, n)=> n ? Math.round(v / n * 10) / 10 : null;
 function tgChartGm(gm){
+  const live = tgLive(), all = gm === "__all__";
+  const groups = tgWeeks().map(wk=>{
+    const p = tgPoint(wk, gm); if(!p || !p.gms || !p.gmElig) return null;
+    const e = tgAvg(p.gmElig[0], p.gms), d = tgAvg(p.gmDone[0], p.gms), pc = tgPct(p.gmDone[0], p.gmElig[0]);
+    const tip = `<b>${escapeHtml(trLabel(wk, true))}</b>${wk === live ? " (in progress)" : ""}<br>`
+      + `<span class="k" style="background:color-mix(in srgb, var(--tr-c1) 30%, var(--surface))"></span>GM-eligible sellers${all ? " per GM" : ""}: <b>${e}</b>${all ? ` (${p.gmElig[0]} ÷ ${p.gms} GMs)` : ""}<br>`
+      + (all && p.gmElig[1] != null ? `&nbsp;&nbsp;&nbsp;${p.gmElig[2]} manual tag + ${p.gmElig[1]} auto tag in a GM-mandate bucket<br>` : "")
+      + `<span class="k" style="background:var(--tr-c1)"></span>GM TS done${all ? " per GM" : ""}: <b>${d}</b>${all ? ` (${p.gmDone[0]} ÷ ${p.gms})` : ""}<br>`
+      + `<span class="k" style="background:var(--tr-c2)"></span>GM TS compliance: <b>${tgFmt(pc)}</b><br>`
+      + `All sellers with a TS by ${all ? "GMs" : "the GM"} (any bucket)${all ? " per GM" : ""}: <b>${tgAvg(p.gmLogged, p.gms)}</b>`;
+    return {key: wk, label: weekShort(wk) + (wk === live ? "*" : ""), sub: all ? `${p.gms} GMs` : "", tip,
+      bars: [{v: e, color: "color-mix(in srgb, var(--tr-c1) 30%, var(--surface))"}, {v: d, color: "var(--tr-c1)"}],
+      lines: [{v: pc, color: "var(--tr-c2)"}]};
+  }).filter(Boolean);
+  return tgDualChart(groups, {lTitle: all ? "Sellers per GM" : "Sellers", rTitle: "%", rUnit: "%", rMax: 100, aria: "GM-eligible vs GM TS done per GM, week by week"});
+}
+// Who logged the TS on eligible sellers: auto TS only / GM TS only / both, and eligible sellers with no TS yet
+function tgChartLogged(gm){
   const live = tgLive();
   const groups = tgWeeks().map(wk=>{
-    const p = tgPoint(wk, gm); if(!p || !p.gms) return null;
-    const per = Math.round(p.gmLogged / p.gms * 10) / 10, load = Math.round(p.elig[2] / p.gms * 10) / 10;
-    const tip = `<b>${escapeHtml(trLabel(wk, true))}</b>${wk === live ? " (in progress)" : ""}<br>`
-      + `<span class="k" style="background:var(--tr-c1)"></span>Sellers with a TS logged by ${gm === "__all__" ? "GMs" : "the GM"}: <b>${p.gmLogged}</b><br>`
-      + `${gm === "__all__" ? `GMs on the roster: <b>${p.gms}</b><br>` : ""}`
-      + `<span class="k" style="background:var(--tr-c1)"></span>TS by GM${gm === "__all__" ? " per GM" : ""}: <b>${per}</b><br>`
-      + `<span class="k" style="background:var(--tr-c2)"></span>Manual-tag eligible sellers${gm === "__all__" ? " per GM" : ""}: <b>${load}</b> (${p.elig[2]} in all)<br>`
-      + `Eligible sellers with a GM TS: <b>${p.gmLoggedElig ? p.gmLoggedElig[0] : "—"}</b>`;
-    return {key: wk, label: weekShort(wk) + (wk === live ? "*" : ""), sub: gm === "__all__" ? `${p.gms} GMs` : "", tip,
-      bars: [{v: p.gmLogged, color: "color-mix(in srgb, var(--tr-c1) 55%, var(--surface))"}],
-      lines: [{v: per, color: "var(--tr-c1)"}, {v: load, color: "var(--tr-c2)"}]};
+    const p = tgPoint(wk, gm); if(!p || !p.logged) return null;
+    const [a, m, b] = p.logged, none = Math.max(0, p.elig[0] - a - m - b);
+    const tip = `<b>${escapeHtml(trLabel(wk, true))}</b>${wk === live ? " (in progress)" : ""}<br>Eligible sellers: <b>${p.elig[0]}</b> (${p.elig[1]} auto tag · ${p.elig[2]} manual tag)<br>`
+      + `<span class="k" style="background:var(--tr-c2)"></span>Auto TS only: <b>${a}</b><br><span class="k" style="background:var(--tr-c1)"></span>GM TS only: <b>${m}</b><br>`
+      + `<span class="k" style="background:var(--tr-c3)"></span>Both: <b>${b}</b><br><span class="k" style="background:var(--surface-2);border:1px solid var(--border)"></span>No TS yet: <b>${none}</b>`;
+    return {key: wk, label: weekShort(wk) + (wk === live ? "*" : ""), sub: p.elig[0], tip,
+      bars: [{v: a, color: "var(--tr-c2)"}, {v: m, color: "var(--tr-c1)"}, {v: b, color: "var(--tr-c3)"}, {v: none, color: "color-mix(in srgb, var(--text) 9%, var(--surface))"}],
+      lines: [{v: tgPct(m + b, p.elig[0]), color: "var(--tr-c1)"}]};
   }).filter(Boolean);
-  return tgDualChart(groups, {lTitle: "Sellers", rTitle: gm === "__all__" ? "Per GM" : "Sellers", aria: "TS logged by GMs and per GM, week by week"});
+  return tgDualChart(groups, {stacked: true, lTitle: "Sellers", rTitle: "%", rUnit: "%", rMax: 100, aria: "Who logged the TS on eligible sellers, week by week"});
 }
 function tgCohortRows(wk){
   const c = ((TAG_TRENDS.weeks||{})[wk]||{}).cohort || {};
@@ -2049,17 +2097,20 @@ function tgChartCohort(wk){
       bars: [{v: au, color: "var(--tr-c2)"}, {v: man, color: "var(--tr-c1)"}],
       lines: [{v: pa, color: "var(--tr-c2)"}, {v: pm, color: "var(--tr-c1)"}]};
   });
-  return tgDualChart(groups, {stacked: true, lTitle: "Accounts", rTitle: "Compliance", rUnit: "%", rMax: 100, W: 680, aria: "Accounts by go-live week, auto vs manual TS tag, and compliance"});
+  return tgDualChart(groups, {stacked: true, lTitle: "Accounts", rTitle: "Compliance", rUnit: "%", rMax: 100, W: 980, aria: "Accounts by go-live week, auto vs manual TS tag, and compliance"});
 }
 function tgTableRows(gm){
   return tgWeeks().map(wk=>{
     const p = tgPoint(wk, gm); if(!p) return null;
+    const ge = p.gmElig || [null, null, null], gd = p.gmDone || [null, null, null], lg = p.logged || [null, null, null];
     return {week: weekShort(wk), dates: ((COMPLIANCE_WEEKS[wk]||{}).dateRange||""), live: wk === tgLive(),
       roster: p.roster, rosterAuto: p.rosterAuto, autoShare: tgPct(p.rosterAuto, p.roster),
       elig: p.elig[0], eligAuto: p.elig[1], eligMan: p.elig[2], done: p.done[0], doneAuto: p.done[1], doneMan: p.done[2],
       rate: tgPct(p.done[0], p.elig[0]), rateAuto: tgPct(p.done[1], p.elig[1]), rateMan: tgPct(p.done[2], p.elig[2]),
-      gmLogged: p.gmLogged, gms: p.gms, perGm: p.gms ? Math.round(p.gmLogged / p.gms * 10) / 10 : null,
-      loadPerGm: p.gms ? Math.round(p.elig[2] / p.gms * 10) / 10 : null};
+      lgA: lg[0], lgM: lg[1], lgB: lg[2],
+      gmElig: ge[0], gmEligAuto: ge[1], gmDone: gd[0], gmRate: tgPct(gd[0], ge[0]),
+      gms: p.gms, gmEligPer: tgAvg(ge[0], p.gms), gmDonePer: tgAvg(gd[0], p.gms),
+      gmLogged: p.gmLogged, perGm: tgAvg(p.gmLogged, p.gms)};
   }).filter(Boolean);
 }
 const TG_COLS = [
@@ -2067,21 +2118,27 @@ const TG_COLS = [
   {key:"elig",label:"Eligible"},{key:"eligAuto",label:"Eligible - auto tag"},{key:"eligMan",label:"Eligible - manual tag"},
   {key:"done",label:"TS done"},{key:"doneAuto",label:"Done - auto tag"},{key:"doneMan",label:"Done - manual tag"},
   {key:"rate",label:"Compliance %"},{key:"rateAuto",label:"Auto tag compliance %"},{key:"rateMan",label:"Manual tag compliance %"},
-  {key:"gmLogged",label:"Sellers with a TS by GMs"},{key:"gms",label:"GMs"},{key:"perGm",label:"TS by GM per GM"},{key:"loadPerGm",label:"Manual-tag eligible per GM"},
+  {key:"lgA",label:"Eligible with auto TS only"},{key:"lgM",label:"Eligible with GM TS only"},{key:"lgB",label:"Eligible with both"},
+  {key:"gmElig",label:"GM eligible"},{key:"gmEligAuto",label:"GM eligible - auto tag (mandate)"},{key:"gmDone",label:"GM eligible done"},{key:"gmRate",label:"GM TS compliance %"},
+  {key:"gms",label:"GMs"},{key:"gmEligPer",label:"GM eligible per GM"},{key:"gmDonePer",label:"GM done per GM"},
+  {key:"gmLogged",label:"Sellers with a TS by GMs (any bucket)"},{key:"perGm",label:"TS by GM per GM (any bucket)"},
 ];
 function tgTable(gm){
   const rows = tgTableRows(gm);
   window._tgRowsForExport = rows;
   const c = (v, pct)=> v == null ? `<span class="na">—</span>` : `<span class="mono">${v}${pct ? "%" : ""}</span>`;
-  const grp = `<tr><th></th><th colspan="3" class="grp-sep">Accounts</th><th colspan="3" class="grp-sep">Eligible</th><th colspan="3" class="grp-sep">TS done</th><th colspan="3" class="grp-sep">Compliance</th><th colspan="4" class="grp-sep">GM effort</th></tr>`;
-  const hd = `<tr><th>Week</th><th class="grp-sep">Roster</th><th>Auto tag</th><th>Auto %</th><th class="grp-sep">All</th><th>Auto tag</th><th>Manual tag</th><th class="grp-sep">All</th><th>Auto tag</th><th>Manual tag</th><th class="grp-sep">All</th><th>Auto tag</th><th>Manual tag</th><th class="grp-sep">Sellers TS by GMs</th><th>GMs</th><th>Per GM</th><th>Manual-tag elig. per GM</th></tr>`;
+  const grp = `<tr><th></th><th colspan="3" class="grp-sep">Accounts</th><th colspan="3" class="grp-sep">Eligible</th><th colspan="3" class="grp-sep">TS done</th><th colspan="3" class="grp-sep">Compliance</th><th colspan="3" class="grp-sep">Who logged (eligible)</th><th colspan="4" class="grp-sep">GM eligible</th><th colspan="3" class="grp-sep">Per GM</th><th colspan="2" class="grp-sep">GM TS, any bucket</th></tr>`;
+  const hd = `<tr><th>Week</th><th class="grp-sep">Roster</th><th>Auto tag</th><th>Auto %</th><th class="grp-sep">All</th><th>Auto tag</th><th>Manual tag</th><th class="grp-sep">All</th><th>Auto tag</th><th>Manual tag</th><th class="grp-sep">All</th><th>Auto tag</th><th>Manual tag</th><th class="grp-sep">Auto only</th><th>GM only</th><th>Both</th><th class="grp-sep">All</th><th>Auto tag</th><th>Done</th><th>Compl.</th><th class="grp-sep">GMs</th><th>Eligible</th><th>Done</th><th class="grp-sep">Sellers</th><th>Per GM</th></tr>`;
   return `<div class="table-scroll"><table class="tr-tab"><thead>${grp}${hd}</thead><tbody>${rows.map(r=> `<tr${r.live ? ' style="font-style:italic"' : ""}>
     <td style="text-align:left;font-weight:600" title="${escapeHtml(r.dates)}">${r.week}${r.live ? "*" : ""}</td>
     <td class="grp-sep">${c(r.roster)}</td><td>${c(r.rosterAuto)}</td><td>${c(r.autoShare, 1)}</td>
     <td class="grp-sep">${c(r.elig)}</td><td>${c(r.eligAuto)}</td><td>${c(r.eligMan)}</td>
     <td class="grp-sep">${c(r.done)}</td><td>${c(r.doneAuto)}</td><td>${c(r.doneMan)}</td>
     <td class="grp-sep">${c(r.rate, 1)}</td><td>${c(r.rateAuto, 1)}</td><td>${c(r.rateMan, 1)}</td>
-    <td class="grp-sep">${c(r.gmLogged)}</td><td>${c(r.gms)}</td><td>${c(r.perGm)}</td><td>${c(r.loadPerGm)}</td></tr>`).join("")}</tbody></table></div>`;
+    <td class="grp-sep">${c(r.lgA)}</td><td>${c(r.lgM)}</td><td>${c(r.lgB)}</td>
+    <td class="grp-sep">${c(r.gmElig)}</td><td>${c(r.gmEligAuto)}</td><td>${c(r.gmDone)}</td><td>${c(r.gmRate, 1)}</td>
+    <td class="grp-sep">${c(r.gms)}</td><td>${c(r.gmEligPer)}</td><td>${c(r.gmDonePer)}</td>
+    <td class="grp-sep">${c(r.gmLogged)}</td><td>${c(r.perGm)}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function tgKpis(gm){
   const ws = tgWeeks(), live = tgLive();
@@ -2089,15 +2146,15 @@ function tgKpis(gm){
   if(!full.length) return "";
   const a = tgPoint(full[0], gm), b = tgPoint(full[full.length - 1], gm);
   if(!a || !b) return "";
-  const per = p=> p.gms ? Math.round(p.gmLogged / p.gms * 10) / 10 : null;
-  const load = p=> p.gms ? Math.round(p.elig[2] / p.gms * 10) / 10 : null;
+  const all = gm === "__all__";
+  const ge = p=> p.gmElig ? tgAvg(p.gmElig[0], p.gms) : null, gd = p=> p.gmDone ? tgAvg(p.gmDone[0], p.gms) : null;
   const tile = (n, l, cap)=> `<div class="stat-tile"><div class="n mono">${n}</div><div class="l">${l}</div><div class="cap">${cap}</div></div>`;
   const wa = weekShort(full[0]), wb = weekShort(full[full.length - 1]);
   return `<div class="stats" style="margin-bottom:12px">
     ${tile(b.rosterAuto, "Auto TS tag accounts", `${tgFmt(tgPct(b.rosterAuto, b.roster))} of ${b.roster} roster accounts in ${wb} · was ${a.rosterAuto} (${tgFmt(tgPct(a.rosterAuto, a.roster))}) in ${wa}`)}
     ${tile(tgFmt(tgPct(b.elig[1], b.elig[0])), "Eligible on auto TS tag", `${b.elig[1]}/${b.elig[0]} in ${wb} · was ${tgFmt(tgPct(a.elig[1], a.elig[0]))} (${a.elig[1]}/${a.elig[0]}) in ${wa}`)}
-    ${tile(load(b) ?? "—", `Manual-tag eligible ${gm === "__all__" ? "per GM" : ""}`, `GM's own TS load in ${wb} · was ${load(a) ?? "—"} in ${wa}`)}
-    ${tile(per(b) ?? "—", `TS by GM ${gm === "__all__" ? "per GM" : ""}`, `sellers with a TS logged by the GM in ${wb} · was ${per(a) ?? "—"} in ${wa}`)}
+    ${tile(ge(b) ?? "—", `GM eligible${all ? " per GM" : ""}`, `sellers the GM must cover in ${wb} · was ${ge(a) ?? "—"} in ${wa}`)}
+    ${tile(gd(b) ?? "—", `GM TS done${all ? " per GM" : ""}`, `of those, done in ${wb} (${tgFmt(b.gmDone ? tgPct(b.gmDone[0], b.gmElig[0]) : null)}) · was ${gd(a) ?? "—"} (${tgFmt(a.gmDone ? tgPct(a.gmDone[0], a.gmElig[0]) : null)}) in ${wa}`)}
   </div>`;
 }
 function renderTagTrackCard(){
@@ -2114,7 +2171,7 @@ function renderTagTrackCard(){
   const dash = (c, l)=> `<span><svg width="22" height="10" style="overflow:visible"><line x1="0" x2="22" y1="5" y2="5" stroke="${c}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="11" cy="5" r="3.5" fill="${c}"/></svg>${l}</span>`;
   return `<div class="card">
     <h2 class="card-head-row">Auto TS tag tracking — is the auto tag growing and the GM load falling? <button class="btn-download-sm" data-download="tag-trends" title="Download the week table below as CSV">⬇ CSV</button></h2>
-    <div class="tr-sub" style="margin:-4px 0 10px">From card 19132, every week from W40. TS done = any TS logged that week. Auto / manual = the seller's auto TS tag that week, whoever logged the TS. "TS by GM" = sellers (any bucket) with a TS logged by a roster GM. Bars use the left axis, dotted lines the right axis. * = week in progress.</div>
+    <div class="tr-sub" style="margin:-4px 0 10px">From card 19132, every week from W40. Auto / manual = the seller's auto TS tag that week, whoever logged the TS; any TS counts, except Zero GMV / Objective / Potential / Breakeven / BH sellers, which need a TS from the GM (GM mandate; when tagged auto they count in auto and also in GM eligible). All counts are unique sellers per week. Bars use the left axis, dotted lines the right axis. * = week in progress.</div>
     <div class="trend-controls">
       <select id="tgGmSel" style="${ss}"><option value="__all__">All GMs</option>${gms.map(k=> `<option value="${escapeHtml(k)}"${k === gm ? " selected" : ""}>${escapeHtml(TAG_TRENDS.gms[k] || k)}</option>`).join("")}</select>
       <div class="seg">${q(4, "Last 4 weeks")}${q(8, "Last 8")}${q(0, "All weeks")}</div>
@@ -2128,17 +2185,23 @@ function renderTagTrackCard(){
     </div>
     <div class="tr-grid two" style="margin-top:14px">
       <div class="tr-panel">
-        <h3>GM effort — TS logged by GMs, week by week · ${escapeHtml(gmName)}</h3>
-        <div class="tr-sub">Bars = sellers with a TS logged by ${gm === "__all__" ? "a roster GM" : "the GM"} that week (any bucket, eligible or not). Dotted lines (right axis): TS by GM ${gm === "__all__" ? "per GM (bars ÷ GMs on the roster)" : ""}, and manual-tag eligible sellers ${gm === "__all__" ? "per GM" : ""} = the GM's own TS load.</div>
-        <div class="tr-legend"><span><i style="background:color-mix(in srgb, var(--tr-c1) 55%, var(--surface))"></i>Sellers with a TS by GMs</span>${dash("var(--tr-c1)", "TS by GM per GM")}${dash("var(--tr-c2)", "Manual-tag eligible per GM")}</div>
+        <h3>GM effort — eligible vs done per GM, week by week · ${escapeHtml(gmName)}</h3>
+        <div class="tr-sub">GM eligible = manual-tag sellers + auto-tag sellers in Zero GMV / Objective / Potential / Breakeven / BH (GM mandate). Left bar = GM-eligible sellers${gm === "__all__" ? " per GM" : ""}, right bar = how many of them the GM got done${gm === "__all__" ? " per GM (÷ GMs on the roster that week)" : ""}. Dotted line = GM TS compliance (right axis).</div>
+        <div class="tr-legend"><span><i style="background:color-mix(in srgb, var(--tr-c1) 30%, var(--surface))"></i>GM eligible${gm === "__all__" ? " per GM" : ""}</span><span><i style="background:var(--tr-c1)"></i>GM TS done${gm === "__all__" ? " per GM" : ""}</span>${dash("var(--tr-c2)", "GM TS compliance %")}</div>
         ${tgChartGm(gm)}
       </div>
       <div class="tr-panel">
-        <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Go-live cohorts in <select id="tgWkSel" style="${ss}padding:4px 8px">${all.map(w=> `<option value="${w}"${w === state.tgWk ? " selected" : ""}>${weekShort(w)}${w === live ? " (in progress)" : ""}</option>`).join("")}</select> · all GMs</h3>
-        <div class="tr-sub">Roster accounts by the ISO week they went live (last 12 go-live weeks, earlier ones grouped). Bars = accounts on the auto vs manual TS tag. Dotted lines = that cohort's compliance in the picked week (right axis). Number under each bar = accounts.${(()=>{ const n = ((((TAG_TRENDS.weeks||{})[state.tgWk]||{}).cohort||{}).none||[0])[0]; return n ? ` ${n} roster accounts have no go-live date in card 9483 and are left out.` : ""; })()}</div>
-        <div class="tr-legend"><span><i style="background:var(--tr-c2)"></i>Auto TS tag accounts</span><span><i style="background:var(--tr-c1)"></i>Manual TS tag accounts</span>${dash("var(--tr-c2)", "Auto tag compliance %")}${dash("var(--tr-c1)", "Manual tag compliance %")}</div>
-        ${tgChartCohort(state.tgWk)}
+        <h3>Who logged the TS — eligible sellers, week by week · ${escapeHtml(gmName)}</h3>
+        <div class="tr-sub">Each bar = all eligible sellers that week (number under the bar), split by who logged their TS: auto TS only, GM TS only, both (intersection), or no TS yet. Unique sellers: several TS on one seller count once. Dotted line = share of eligible sellers with a GM TS (right axis).</div>
+        <div class="tr-legend"><span><i style="background:var(--tr-c2)"></i>Auto TS only</span><span><i style="background:var(--tr-c1)"></i>GM TS only</span><span><i style="background:var(--tr-c3)"></i>Both</span><span><i style="background:color-mix(in srgb, var(--text) 9%, var(--surface));border:1px solid var(--border)"></i>No TS yet</span>${dash("var(--tr-c1)", "With a GM TS %")}</div>
+        ${tgChartLogged(gm)}
       </div>
+    </div>
+    <div class="tr-panel" style="margin-top:14px">
+      <h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">Go-live cohorts in <select id="tgWkSel" style="${ss}padding:4px 8px">${all.map(w=> `<option value="${w}"${w === state.tgWk ? " selected" : ""}>${weekShort(w)}${w === live ? " (in progress)" : ""}</option>`).join("")}</select> · all GMs</h3>
+      <div class="tr-sub">Roster accounts by the ISO week they went live (last 12 go-live weeks, earlier ones grouped). Bars = accounts on the auto vs manual TS tag. Dotted lines = that cohort's compliance in the picked week (right axis). Number under each bar = accounts.${(()=>{ const n = ((((TAG_TRENDS.weeks||{})[state.tgWk]||{}).cohort||{}).none||[0])[0]; return n ? ` ${n} roster accounts have no go-live date in card 9483 and are left out.` : ""; })()}</div>
+      <div class="tr-legend"><span><i style="background:var(--tr-c2)"></i>Auto TS tag accounts</span><span><i style="background:var(--tr-c1)"></i>Manual TS tag accounts</span>${dash("var(--tr-c2)", "Auto tag compliance %")}${dash("var(--tr-c1)", "Manual tag compliance %")}</div>
+      ${tgChartCohort(state.tgWk)}
     </div>
     <div class="tr-panel" style="margin-top:14px">
       <h3>Week by week · ${escapeHtml(gmName)}</h3>
@@ -2241,6 +2304,8 @@ function renderCompliance(){
     autoEligible: sumOr("totalAutoEligible","autoEligible"), autoDone: sumOr("totalAutoDone","autoDone"),
     manualEligible: sumOr("totalManualEligible","manualEligible"), manualDone: sumOr("totalManualDone","manualDone"),
     gmOnManual: doc.totalGmOnManual,
+    ...(doc.totalGmEligible != null ? {gmEligible: doc.totalGmEligible, gmEligibleAuto: doc.totalGmEligibleAuto, gmDoneElig: doc.totalGmDoneElig,
+      gmOnOtherAuto: doc.totalGmOnOtherAuto, loggedAutoOnly: doc.totalLoggedAutoOnly, loggedManualOnly: doc.totalLoggedManualOnly, loggedBoth: doc.totalLoggedBoth} : {}),
     manualOnAuto: sumOr("totalManualOnAuto","manualOnAuto"), manualOnNotEligible: sumOr("totalManualOnNotEligible","manualOnNotElig"),
     manualOnNotEligibleOwn: doc.totalManualOnNotEligibleOwn, manualOnRemoved: doc.totalManualOnRemoved, manualOnOtherBucket: doc.totalManualOnOtherBucket});
   const tileRate = r=> r==null ? "—" : r+"%";
@@ -2252,19 +2317,21 @@ function renderCompliance(){
 
   body.innerHTML = `
     <div class="stats">
-      <div class="stat-tile"><div class="n mono">${doc.totalEligible}</div><div class="l">Total Eligible</div><div class="cap">${hasSplit ? `${totalRow.autoEligible} auto · ${totalRow.manualEligible} manual` : escapeHtml(doc.dateRange||'')}</div></div>
+      <div class="stat-tile"><div class="n mono">${doc.totalEligible}</div><div class="l">Total Eligible</div><div class="cap">${hasSplit ? (totalRow.gmEligible != null ? `${totalRow.autoEligible} auto tag · ${doc.totalManualEligible} manual tag` : `${totalRow.autoEligible} auto · ${totalRow.manualEligible} manual`) : escapeHtml(doc.dateRange||'')}</div></div>
       <div class="stat-tile"><div class="n mono">${overallRate}%</div><div class="l">Total Compliance</div><div class="cap">${doc.totalDone}/${doc.totalEligible} done · ${totalDoneManual} manual TS · ${totalDoneAuto} auto TS</div></div>
-      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.manualRate)}</div><div class="l">Manual TS Compliance</div><div class="cap">${hasSplit ? `${totalRow.manualDone}/${totalRow.manualEligible} manual-eligible done` : 'not tracked this week'}</div></div>
-      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.gmRate)}</div><div class="l">Total Compliance of GM</div><div class="cap">${hasSplit ? `(${totalRow.manualDone} + ${totalRow.manualOnAuto} on auto-eligible + ${totalRow.manualOnNotElig} on not eligible) / ${totalRow.manualEligible}` : 'not tracked this week'}</div></div>
-      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.autoRate)}</div><div class="l">Auto TS Compliance</div><div class="cap">${hasSplit ? `${totalRow.autoDone}/${totalRow.autoEligible} auto TS done` : 'not tracked this week'}</div></div>
+      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.manualRate)}</div><div class="l">${totalRow.gmEligible != null ? 'GM TS Compliance' : 'Manual TS Compliance'}</div><div class="cap">${hasSplit ? (totalRow.gmEligible != null ? `${totalRow.manualDone}/${totalRow.manualEligible} GM-eligible done (${totalRow.manualEligible - totalRow.gmEligAuto} manual tag + ${totalRow.gmEligAuto} auto tag in a GM-mandate bucket)` : `${totalRow.manualDone}/${totalRow.manualEligible} manual-eligible done`) : 'not tracked this week'}</div></div>
+      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.gmRate)}</div><div class="l">Total Compliance of GM</div><div class="cap">${hasSplit ? `(${totalRow.gmOnManualV} + ${totalRow.manualOnAuto} on ${totalRow.gmEligible != null ? 'other auto-tag' : 'auto-eligible'} + ${totalRow.manualOnNotElig} on not eligible) / ${totalRow.manualEligible}` : 'not tracked this week'}</div></div>
+      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.autoRate)}</div><div class="l">${totalRow.gmEligible != null ? 'Auto Tag Compliance' : 'Auto TS Compliance'}</div><div class="cap">${hasSplit ? `${totalRow.autoDone}/${totalRow.autoEligible} ${totalRow.gmEligible != null ? 'auto-tag sellers with a TS' : 'auto TS done'}` : 'not tracked this week'}${totalRow.gmEligible != null ? ` · who logged (eligible): ${totalRow.lgA} auto only · ${totalRow.lgM} GM only · ${totalRow.lgB} both` : ''}</div></div>
       <div class="stat-tile"><div class="n mono">${hasSplit ? totalRow.gmPending : doc.totalEligible-doc.totalDone}</div><div class="l">${hasSplit ? 'GM Pending' : 'Total Pending'}</div><div class="cap">${hasSplit ? `+ ${totalRow.autoEligible-totalRow.autoDone} awaiting auto TS (not on GM)` : ''}</div></div>
     </div>
     <div class="card">
       <h2 class="card-head-row">Compliance by GM — ${escapeHtml(doc.weekLabel)} <button class="btn-download-sm" data-download="compliance-leaderboard" title="Download as CSV">⬇ CSV</button></h2>
       <div class="table-scroll"><table class="simple">
         <thead>
-          <tr><th class="grp" colspan="5"></th><th class="grp band" colspan="4">Total TS done by GM</th><th class="grp" colspan="6"></th></tr>
-          <tr>${COMPLIANCE_SORT_COLS.map(c=>`<th data-sort="${c.key}" class="sortable${c.sep?' grp-sep':''}">${c.label}${sortArrow(c.key, state.complianceSort)}</th>`).join("")}</tr>
+          ${complianceCols(doc) === COMPLIANCE_COLS_19132
+            ? `<tr><th class="grp" colspan="4"></th><th class="grp band" colspan="2">GM eligible</th><th class="grp band" colspan="4">Total TS done by GM</th><th class="grp" colspan="3"></th><th class="grp band" colspan="3">Auto TS tag</th><th class="grp band" colspan="3">Who logged the TS (eligible sellers)</th></tr>`
+            : `<tr><th class="grp" colspan="5"></th><th class="grp band" colspan="4">Total TS done by GM</th><th class="grp" colspan="6"></th></tr>`}
+          <tr>${complianceCols(doc).map(c=>`<th data-sort="${c.key}" class="sortable${c.sep?' grp-sep':''}"${c.tip?` title="${escapeHtml(c.tip)}"`:''}>${c.label}${sortArrow(c.key, state.complianceSort)}</th>`).join("")}</tr>
         </thead>
         <tbody>
           ${complianceRowHtml(totalRow, "total-row")}
@@ -2272,7 +2339,7 @@ function renderCompliance(){
         </tbody>
       </table></div>
       ${hasSplit ? '' : '<div class="ts-meta" style="margin-top:6px;">Auto/manual split wasn\'t tracked for this week yet — only totals are available.</div>'}
-      ${weekSrc(state.complianceWeek) === "19132" ? '<div class="ts-meta" style="margin-top:6px;">TS done follows card 19132 (from W40): any TS logged that week counts, and auto / manual = the seller\'s auto TS tag that week, whoever logged the TS. "Total TS done by GM" = TS logged by the GM themselves.</div>' : ''}
+      ${weekSrc(state.complianceWeek) === "19132" ? '<div class="ts-meta" style="margin-top:6px;">TS done follows card 19132 (from W40): auto / manual = the seller\'s auto TS tag that week, whoever logged the TS, and any TS counts — except Zero GMV / Objective / Potential / Breakeven / BH sellers, which are a GM mandate: they need a TS logged by the GM. When such a seller is tagged auto it counts in the auto tag columns (any TS) and also in GM eligible (GM TS needed). Counts are unique sellers: several TS on one seller in a week count once.</div>' : ''}
     </div>
     ${renderTagTrackCard()}
     ${renderTsTrendsCard()}
@@ -2289,7 +2356,7 @@ function renderCompliance(){
           ${breakdownRows.map(r=>breakdownRowHtml(r, r.gm, "", breakdownMax)).join("")}
         </tbody>
       </table></div>
-      <div class="ts-meta" style="margin-top:6px;">Total potentials = Potential + Breakeven Potential. Total BH = Objective Hit + Potential + Breakeven Potential + Bucket Health. TS done = any TS logged this week (card 19132 rules from 1 Dec; before that these buckets needed a manual TS). Click a column to sort, or a number to see the sellers.</div>
+      <div class="ts-meta" style="margin-top:6px;">Total potentials = Potential + Breakeven Potential. Total BH = Objective Hit + Potential + Breakeven Potential + Bucket Health. TS done = a TS logged by the GM this week (these buckets are a GM mandate, also when the seller is tagged auto). Click a column to sort, or a number to see the sellers.</div>
     </div>
     ${renderZeroGmvComplianceCard(doc)}
   `;
