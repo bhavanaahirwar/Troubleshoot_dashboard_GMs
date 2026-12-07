@@ -953,6 +953,24 @@ document.getElementById("appRoot").addEventListener("click", e=>{
   const dlEl = e.target.closest("[data-download]");
   if(dlEl){
     const kind = dlEl.dataset.download;
+    if(kind === "pending-sellers-week"){
+      const wk = state.complianceWeek || "";
+      fetch(`data/pending_ts.csv?v=${encodeURIComponent((COMPLIANCE_WEEKS[wk]||{}).computedAt||Date.now())}`, {cache:"no-store"})
+        .then(r=> r.text())
+        .then(t=>{
+          const lines = t.replace(/\r/g,"").split("\n");
+          const body = lines.slice(1).filter(l=> l.startsWith(wk + ","));
+          if(!body.length){ flashDownloadStatus("No pending sellers for this week."); return; }
+          const blob = new Blob([[lines[0], ...body].join("\n") + "\n"], {type: "text/csv;charset=utf-8;"});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = `pending_sellers_${wk}.csv`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(()=> URL.revokeObjectURL(url), 2000);
+        })
+        .catch(()=> flashDownloadStatus("Could not load the pending sellers file."));
+      return;
+    }
     if(kind === "compliance-leaderboard"){
       const rows = window._complianceRowsForExport || [];
       downloadCsv(`compliance_by_gm_${state.complianceWeek||"week"}.csv`, rows, [
@@ -2356,7 +2374,7 @@ function renderCompliance(){
       <div class="stat-tile"><div class="n mono">${hasSplit ? totalRow.gmPending : doc.totalEligible-doc.totalDone}</div><div class="l">${hasSplit ? 'GM Pending' : 'Total Pending'}</div><div class="cap">${hasSplit ? `+ ${totalRow.autoEligible-totalRow.autoDone} awaiting auto TS (not on GM)` : ''}</div></div>
     </div>
     <div class="card">
-      <h2 class="card-head-row">Compliance by GM — ${escapeHtml(doc.weekLabel)} <button class="btn-download-sm" data-download="compliance-leaderboard" title="Download as CSV">⬇ CSV</button></h2>
+      <h2 class="card-head-row">Compliance by GM — ${escapeHtml(doc.weekLabel)} <button class="btn-download-sm" data-download="compliance-leaderboard" title="Download this table as CSV">⬇ CSV</button> <button class="btn-download-sm" data-download="pending-sellers-week" title="Every GM-pending seller this week (seller id + name, GM, bucket, why pending, last TS) — the rows add up to the Pending TS for GM column">⬇ Pending sellers (CSV)</button></h2>
       <div class="table-scroll"><table class="simple">
         <thead>
           ${complianceCols(doc) === COMPLIANCE_COLS_19132
