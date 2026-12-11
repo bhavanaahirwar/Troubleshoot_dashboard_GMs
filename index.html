@@ -633,6 +633,7 @@ function curSrc(){ const ks = Object.keys(COMPLIANCE_WEEKS||{}).sort(); return k
 function gmOnMan(g){ return g.gmOnManual != null ? g.gmOnManual : g.manualDone; }
 let ROSTER_CHANGES = {};     // date -> doc
 let GM_LIST = [];
+const NO_GM = "No GM mapped";  // roster sellers with no GM in the sheet, grouped with their GCs (2026-12-11)
 let db = null;
 
 let state = {
@@ -752,7 +753,7 @@ function flattenSnapshot(gmDocs){
   gmDocs.forEach(doc=>{
     const d = doc.data();
     if(!d || d.notGm) return;  // on the roster sheet but not a GM (e.g. Anshika Satpathy, 2026-12-01): left out of the dashboard
-    if(d.gm && d.gm !== "Unassigned") gms.add(d.gm);  // blank-GM roster rows are not a GM; they stay in "All GMs"
+    if(d.gm && d.gm !== "Unassigned") gms.add(d.gm);  // old blank-GM bucket; blank-GM rows now come as "No GM mapped" (listed, not counted as a GM)
     (d.sellers||[]).forEach(s=> sellers.push(s));
     if(d.updatedAt && (!latest || d.updatedAt > latest)) latest = d.updatedAt;
   });
@@ -766,7 +767,7 @@ function flattenSnapshot(gmDocs){
     s.lastTsBy = lt ? (lt[1] === "m" ? (lt[2] || "") : "Auto TS") : null;
   });
   SELLERS = sellers;
-  GM_LIST = [...gms].sort((a,b)=>a.localeCompare(b));
+  GM_LIST = [...gms].sort((a,b)=> (a===NO_GM) - (b===NO_GM) || a.localeCompare(b));  // "No GM mapped" last
   LAST_REFRESH = latest;
 }
 
@@ -787,7 +788,7 @@ function renderShell(){
   document.getElementById("loadingState").hidden = true;
   document.getElementById("appRoot").hidden = false;
   const totalElig = SELLERS.filter(s=>s.eligible).length;
-  document.getElementById("scopeLabel").textContent = `${GM_LIST.length} GMs · ${SELLERS.length} sellers · ${totalElig} eligible this week`;
+  document.getElementById("scopeLabel").textContent = `${GM_LIST.filter(g=>g!==NO_GM).length} GMs · ${SELLERS.length} sellers · ${totalElig} eligible this week`;
   const pill = document.getElementById("asofPill");
   if(LAST_REFRESH){
     const d = new Date(LAST_REFRESH);
@@ -1487,7 +1488,8 @@ function complianceRowFromGm(g){
 }
 function complianceRowHtml(g, cls){
   const v19 = g.gmEligible != null;
-  return `<tr${cls?` class="${cls}"`:''}><td>${escapeHtml(g.gm)}</td>
+  const gcs = Array.isArray(g.gcs) && g.gcs.length ? `<div class="ts-meta" style="max-width:260px;white-space:normal;">No GM mapped GCs: ${g.gcs.map(([n,c])=>`${escapeHtml(n)} (${c})`).join(", ")}</div>` : "";
+  return `<tr${cls?` class="${cls}"`:''}><td>${escapeHtml(g.gm)}${gcs}</td>
     <td class="mono">${g.eligible}</td><td class="mono">${g.done}</td><td>${rateCell(g.rate)}</td>
     <td class="grp-sep">${numCell(g.manualEligible)}</td>${v19 ? `<td>${numCell(g.gmEligAuto)}</td>` : ""}<td class="${v19 ? "grp-sep " : ""}gm-total">${numCell(g.gmDone)}</td><td>${numCell(g.gmOnManualV)}</td><td>${numCell(g.manualOnAuto)}</td><td${g.manualOnRemoved!=null?` title="${g.manualOnNotEligibleOwn||0} own-bucket sellers not eligible + ${g.manualOnRemoved} removed from roster this week + ${g.manualOnOtherBucket||0} outside their bucket (TS logged by this GM)"`:''}>${numCell(g.manualOnNotElig)}</td>
     <td${v19 ? ' class="grp-sep"' : ""}>${rateCell(g.manualRate)}</td><td>${rateCell(g.gmRate)}</td><td>${pendCell(g.gmPending)}</td>
