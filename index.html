@@ -693,7 +693,8 @@ let SELF_LOG = loadSelfLog();
 // BH sellers (GM mandate). Done for the GM: mandate sellers need a TS by a person, other manual-tag sellers any TS.
 function gmEligS(s){ return s.gmReq !== undefined ? !!(s.eligible && s.gmReq) : !!(s.eligible && eligType(s) === "manual"); }
 function gmPendS(s){ return s.gmReq !== undefined ? gmEligS(s) && !s.gmDone : gmEligS(s) && !s.tsDone; }
-function isGmPending(s, inZg){ return s.gmReq !== undefined ? (inZg ? !s.hasManualTs : gmPendS(s)) : !s.tsDone && (inZg || eligType(s) === "manual"); }
+function zgStrict(s, inZg){ return inZg && !s.zgNoMandate; }  // W50: Zero GMV had no GM mandate (any TS counts)
+function isGmPending(s, inZg){ return s.gmReq !== undefined ? (zgStrict(s, inZg) ? !s.hasManualTs : gmPendS(s)) : !s.tsDone && (inZg || eligType(s) === "manual"); }
 function selfLogHtml(s, inZg){
   if(!isGmPending(s, inZg)) return "";
   return `<label class="self-log" title="Your own note for today, saved only on this device. The official status updates on the next refresh."><input type="checkbox" data-selflog="${escapeHtml(s.id)}" ${SELF_LOG[s.id] ? "checked" : ""}> TS logged</label>`;
@@ -705,9 +706,10 @@ function rateCell(r){ return r==null ? '<span class="na">—</span>' : `<span cl
 function pendCell(n){ return n==null ? '<span class="na">—</span>' : `<span class="pend-num mono ${n ? '' : 'zero'}">${n}</span>`; }
 function eligLabel(s){
   const et = eligType(s);
+  if(et==="auto" && isZG(s) && s.zgNoMandate) return "Auto (tagged auto) — Zero GMV: this week an auto TS counts (no GM mandate)";
   if(et==="auto" && s.gmReq) return "Auto (tagged auto) — counted in auto TS, and the GM must also log a TS (" + (isZG(s) ? "Zero GMV" : "performance bucket") + ")";
   if(et==="auto") return "Auto (tagged auto in the auto-TS program)";
-  if(et==="manual" && isZG(s)) return "Manual (GM) — Zero GMV: needs a manual TS from the GM";
+  if(et==="manual" && isZG(s)) return s.zgNoMandate ? "Manual (GM) — Zero GMV: this week any TS counts, an auto TS too (no GM mandate)" : "Manual (GM) — Zero GMV: needs a manual TS from the GM";
   if(et==="manual") return s.autoTag ? "Manual (GM) — tagged auto, but this bucket needs a manual TS" : "Manual (GM)";
   return '<span class="na">not eligible — not counted in compliance</span>';
 }
@@ -723,7 +725,7 @@ function lastTsHtml(s, detail){
   return `<span class="mono last-ts-date" title="${escapeHtml(s.lastTsDate)}">${escapeHtml(d.toLocaleDateString(undefined, opts))}</span>${tag}${by}`;
 }
 function tsStatusHtml(s, detail, inZg){
-  const et = inZg ? "manual" : eligType(s);
+  const et = zgStrict(s, inZg) ? "manual" : eligType(s);
   const mand = !!s.gmMandate;   // Zero GMV / Objective / Potential / Breakeven / BH: the GM must log a TS (card 19132 rules)
   const why = isZG(s) ? "Zero GMV" : ((BUCKET_META[s.bucket]||{}).label || "This bucket");
   const tag = et==="auto" ? (mand
@@ -1122,7 +1124,7 @@ function passesFilter(s, inZg){
   const isZeroGmv = s.zeroGmv && s.zeroGmv.isZeroGmv;
   if(state.scope==="eligible" && !s.eligible && !isZeroGmv) return false;
   if(state.tsKind!=="all"){
-    if(s.gmReq !== undefined && !inZg){
+    if(s.gmReq !== undefined && !zgStrict(s, inZg)){
       // Manual (GM) = the GM's list (manual tag + auto-tag mandate sellers); Auto = auto-tag sellers
       if(state.tsKind === "manual" ? !gmEligS(s) : eligType(s) !== "auto") return false;
     } else {
@@ -1131,7 +1133,7 @@ function passesFilter(s, inZg){
     }
   }
   // a GM-mandate seller stays "pending" until the GM logs a TS, even if an auto TS is done
-  const doneV = s.gmReq !== undefined ? (inZg ? s.hasManualTs : (s.gmReq ? s.gmDone && s.tsDone : s.tsDone)) : s.tsDone;
+  const doneV = s.gmReq !== undefined ? (zgStrict(s, inZg) ? s.hasManualTs : (s.gmReq ? s.gmDone && s.tsDone : s.tsDone)) : s.tsDone;
   if(state.tsStatus==="pending" && doneV) return false;
   if(state.tsStatus==="done" && !doneV) return false;
   return true;
@@ -2441,6 +2443,7 @@ function renderZeroGmvComplianceCard(doc){
         ${rows.map(g=>`<tr><td>${escapeHtml(g.gm)}</td><td class="mono">${g.eligible}</td><td class="mono">${g.done}</td><td class="mono">${g.doneManual}</td><td class="mono">${g.doneAuto}</td><td class="mono">${g.pending}</td><td><span class="rate-bar"><div style="width:${g.rate}%"></div></span>${g.rate}%</td></tr>`).join("")}
       </tbody>
     </table>
+    ${doc.weekKey === "2026-W50" ? '<div class="ts-meta" style="margin-top:6px;">Week 50 only: Zero GMV is not a GM mandate — any TS on the seller counts as done, an auto TS too.</div>' : ''}
   </div>`;
 }
 
