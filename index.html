@@ -773,6 +773,68 @@ function flattenSnapshot(gmDocs){
   LAST_REFRESH = latest;
 }
 
+// Compliance tab shows only GMs on the CURRENT roster (2026-12-19): GMs who left the roster were let go, and their
+// rows are removed from every week, every per-GM chart/table and from the "All GMs" totals (totals = sum of the
+// remaining GMs). Kept on purpose: Bhavana Ahirwar and Anshika Satpathy (not let go), and the "No GM mapped" /
+// "Unassigned" seller groups (they hold sellers, not a GM).
+const KEEP_OFF_ROSTER = ["Bhavana Ahirwar", "Anshika Satpathy", NO_GM, "Unassigned"];
+const gmSlug = s=> String(s||"").toLowerCase().replace(/--\d+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let KEEP_GM_SLUGS = null;
+function isKeptGm(key, name){
+  if(!KEEP_GM_SLUGS) return true;
+  return KEEP_GM_SLUGS.has(gmSlug(name || key)) || KEEP_GM_SLUGS.has(gmSlug(key));
+}
+function pruneFiredGms(){
+  KEEP_GM_SLUGS = new Set([...GM_LIST, ...KEEP_OFF_ROSTER].map(gmSlug));
+  const ucf = k=> "total" + k[0].toUpperCase() + k.slice(1);
+  const pruneWeeks = weeks=> Object.values(weeks||{}).forEach(doc=>{
+    const bg = doc && doc.byGM; if(!bg) return;
+    Object.keys(bg).forEach(k=>{
+      const g = bg[k]; if(isKeptGm(k, g && g.gm)) return;
+      Object.entries(g||{}).forEach(([f, v])=>{ if(typeof v === "number" && typeof doc[ucf(f)] === "number") doc[ucf(f)] -= v; });
+      if(typeof doc.gmCount === "number" && g && g.gm !== NO_GM && g.gm !== "Unassigned") doc.gmCount -= 1;
+      delete bg[k];
+    });
+  });
+  pruneWeeks(COMPLIANCE_WEEKS);
+  pruneWeeks(LEGACY_WEEKS);
+  // TS trends card (15228 rules): "All GMs" is summed from the per-GM maps, so dropping the keys is enough
+  const gmName = k=> (TS_TRENDS.gms||{})[k] || k;
+  ["days", "weeks", "dayElig", "gmSize"].forEach(part=> Object.values(TS_TRENDS[part]||{}).forEach(m=>{
+    Object.keys(m||{}).forEach(k=>{ if(!isKeptGm(k, gmName(k))) delete m[k]; });
+  }));
+  // Auto TS tag tracking card: week totals minus the removed GMs' rows
+  // byGm row = [roster, rosterAuto, eligAuto, eligMan, doneAuto, doneMan, gmLogged, gmElig, gmDone, logged, loggedA, loggedB]
+  Object.values(TAG_TRENDS.weeks||{}).forEach(w=>{
+    const bg = w && w.byGm; if(!bg) return;
+    Object.keys(bg).forEach(k=>{
+      if(isKeptGm(k, (TAG_TRENDS.gms||{})[k])) return;
+      const r = bg[k], n = i=> r[i] || 0, sub = (arr, vals)=>{ if(Array.isArray(arr)) vals.forEach((v, i)=>{ if(v != null && arr[i] != null) arr[i] -= v; }); };
+      if(typeof w.roster === "number") w.roster -= n(0);
+      if(typeof w.rosterAuto === "number") w.rosterAuto -= n(1);
+      sub(w.elig, [n(2) + n(3), n(2), n(3)]);
+      sub(w.done, [n(4) + n(5), n(4), n(5)]);
+      if(typeof w.gmLogged === "number") w.gmLogged -= n(6);
+      if(r[7] != null) sub(w.gmElig, [n(7), n(7) - n(3), n(3)]);
+      if(r[8] != null) sub(w.gmDone, [n(8), n(8) - n(5), n(5)]);
+      if(r[9] != null) sub(w.logged, [n(9), n(10), n(11)]);
+      if(typeof w.gms === "number") w.gms -= 1;
+      delete bg[k];
+    });
+  });
+}
+// pending_ts.csv rows: 4th field = GM; drop rows of GMs no longer on the roster
+function csvFields(line){
+  const out = []; let cur = "", q = false;
+  for(let i = 0; i < line.length; i++){
+    const c = line[i];
+    if(q){ if(c === '"'){ if(line[i+1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if(c === '"') q = true; else if(c === ","){ out.push(cur); cur = ""; } else cur += c;
+  }
+  out.push(cur); return out;
+}
+function keptPendingLine(l){ return isKeptGm(csvFields(l)[3]); }
+
 // "TS logged till" = timestamp of the newest TS in the Metabase TS log used by the latest refresh (IST, from the weekly doc)
 function updateTsUntilPill(){
   const pill = document.getElementById("tsUntilPill");
@@ -956,13 +1018,29 @@ document.getElementById("appRoot").addEventListener("click", e=>{
   const dlEl = e.target.closest("[data-download]");
   if(dlEl){
     const kind = dlEl.dataset.download;
+    if(kind === "pending-sellers-all"){
+      fetch(`data/pending_ts.csv?v=${Date.now()}`, {cache:"no-store"})
+        .then(r=> r.text())
+        .then(t=>{
+          const lines = t.replace(/\r/g,"").split("\n");
+          const body = lines.slice(1).filter(l=> l && keptPendingLine(l));
+          const blob = new Blob([[lines[0], ...body].join("\n") + "\n"], {type: "text/csv;charset=utf-8;"});
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "pending_ts_by_week_and_gm.csv";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(()=> URL.revokeObjectURL(url), 2000);
+        })
+        .catch(()=> flashDownloadStatus("Could not load the pending sellers file."));
+      return;
+    }
     if(kind === "pending-sellers-week"){
       const wk = state.complianceWeek || "";
       fetch(`data/pending_ts.csv?v=${encodeURIComponent((COMPLIANCE_WEEKS[wk]||{}).computedAt||Date.now())}`, {cache:"no-store"})
         .then(r=> r.text())
         .then(t=>{
           const lines = t.replace(/\r/g,"").split("\n");
-          const body = lines.slice(1).filter(l=> l.startsWith(wk + ","));
+          const body = lines.slice(1).filter(l=> l.startsWith(wk + ",") && keptPendingLine(l));
           if(!body.length){ flashDownloadStatus("No pending sellers for this week."); return; }
           const blob = new Blob([[lines[0], ...body].join("\n") + "\n"], {type: "text/csv;charset=utf-8;"});
           const url = URL.createObjectURL(blob);
@@ -1641,7 +1719,7 @@ function renderTrendCard(){
   const sortBtn = (v, l)=> `<button class="${by === v ? "active" : ""}" data-trend-sort="${v}">${l}</button>`;
   const metricBtn = m=> `<button class="${metric === m ? "active" : ""}" data-trend-metric="${m}">${TREND_METRICS[m].label}</button>`;
   return `<div class="card">
-    <h2 class="card-head-row">${M.title} by GM — week by week<a class="btn-download-sm" href="data/pending_ts.csv?v=${encodeURIComponent((COMPLIANCE_WEEKS[live]||{}).computedAt||"")}" download="pending_ts_by_week_and_gm.csv" title="Every GM-pending seller (seller id + name), week by week and GM by GM — the rows add up to the 'pending' numbers in this table">⬇ Pending sellers (CSV)</a></h2>
+    <h2 class="card-head-row">${M.title} by GM — week by week<button class="btn-download-sm" data-download="pending-sellers-all" title="Every GM-pending seller (seller id + name), week by week and GM by GM — the rows add up to the 'pending' numbers in this table">⬇ Pending sellers (CSV)</button></h2>
     <div class="trend-controls">
       <div class="seg">${metricBtn("manual")}${metricBtn("gm")}${metricBtn("zg")}</div>
       <div class="seg">${sortBtn("current", "Worst this week first")}${sortBtn("avg", "Worst average first")}${sortBtn("name", "By name")}</div>
@@ -1847,7 +1925,10 @@ function trGmList(periods){
     else Object.keys((TS_TRENDS.dayElig||{})[p] || {}).forEach(k=> keys.add(k));
   });
   const nm = k=> (TS_TRENDS.gms||{})[k] || k;
-  return [...keys].map(k=> ({key: k, gm: nm(k)})).sort((a,b)=> a.gm.localeCompare(b.gm));
+  // seller groups without a GM ("No GM mapped" / "Unassigned") are shown only when they have a manual TS in the range
+  const noGm = k=> nm(k) === NO_GM || nm(k) === "Unassigned";
+  const hasTs = k=> periods.some(p=>{ const c = trCounts(p, k); return c[0] + c[1] + c[2] > 0; });
+  return [...keys].filter(k=> !noGm(k) || hasTs(k)).map(k=> ({key: k, gm: nm(k)})).sort((a,b)=> a.gm.localeCompare(b.gm));
 }
 // Chart 3: manual TS per GM per day / week (heatmap, one hue light -> dark)
 function trHeat(periods, gms){
@@ -3039,6 +3120,7 @@ async function init(){
     const gmDocs = Object.entries(gmSellersMap).map(([id, data])=>({ id, data: () => data }));
     flattenSnapshot(gmDocs);
     COMPLIANCE_WEEKS = complianceMap;
+    pruneFiredGms();
     ROSTER_CHANGES = rosterMap;
     renderShell();
   }catch(e){
