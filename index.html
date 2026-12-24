@@ -2779,7 +2779,7 @@ const COGS_RULE_TEXT = {
   "1": "W1 & W2 spend ≥₹3k, PNL ≥−15% → both weeks to 5%",
   "2": "W1 in loss; W2 & W3 spend ≥₹3k, PNL ≥−15% → W2 & W3 to 5%",
   "3a": "W1 & W3 spend ≥₹3k, PNL ≥−15%, W2 spend <₹1k → W1 & W3 to 5%",
-  "3b": "W1 spend ≥₹3k, W2 spend ₹2.5k–3k, PNL ≥−15% → W1 to 5%, W2 to 3%",
+  "3b": "W1 spend ≥₹3k, W2 spend ≥₹2.5k, PNL ≥−15% → W1 to 5%, W2 to 3%",
 };
 function cogsWeeks(){
   const wk = Object.keys(COMPLIANCE_WEEKS).sort().pop();
@@ -2920,7 +2920,7 @@ const HIT_RULE_TEXT = {
   "1": "W1 & W2 spend ≥₹3k and PNL ≥5% in both",
   "2": "W1 PNL below 0; W2 & W3 spend ≥₹3k and PNL ≥5% in both",
   "3a": "W1 & W3 spend ≥₹3k and PNL ≥5% in both; W2 spend <₹1k",
-  "3b": "W1 spend ≥₹3k and PNL ≥5%; W2 spend ₹2.5k–3k and PNL ≥3%",
+  "3b": "W1 spend ≥₹3k and PNL ≥5%; W2 spend ≥₹2.5k and PNL ≥3%",
 };
 const HIT_SRC = { either:"Either source", dash:"Dashboard PNL", "1880":"1880", both:"Both agree", differ:"Sources disagree" };
 function hitWeekLabel(i){
