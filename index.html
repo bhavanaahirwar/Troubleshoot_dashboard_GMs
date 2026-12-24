@@ -649,7 +649,7 @@ let state = {
   trView: "day", trWk: {day: [], week: []}, trGm: "__all__", wlMetric: "manual", wlWeek: null, trRange: 14, trSel: null, trSort: { field: "elig", dir: "desc" }, tgGm: "__all__", tgN: 0, tgWk: null,
   bucketSort: { field: "gm", dir: "asc" }, zgSort: { field: "rate", dir: "desc" }, trendSortBy: "current", trendMetric: "manual",
   moveWeek: null, moveGm: null, moveQ: "", moveRto: "all", moveSort: { field: "name", dir: "asc" },
-  hitsGm: null, hitsQ: "", hitsType: "all", hitsSort: { field: "type", dir: "asc" },
+  hitsGm: null, hitsQ: "", hitsType: "all", hitsSrc: "either", hitsSort: { field: "type", dir: "asc" },
   cogsGm: null, cogsQ: "", cogsTarget: "all", cogsSort: { field: "target", dir: "asc" },
   dcGm: null, dcQ: "", dcRule: "all", dcTs: "all", dcSort: { field: "n", dir: "desc" },
 };
@@ -2909,8 +2909,8 @@ function wireCogsTab(){
 
 // ================= CURRENT HITS (header icon, not in the tab bar) =================
 // Built by the refresh (data/hits.json): roster sellers that are ALREADY an objective / missed / subjective hit with
-// today's PNL (the COGS rules with every target met). New / dropped = vs the latest earlier day's snapshot
-// (data/hits_history.json). Each hit is also re-checked on 1880's own PNL + spend, because the sources often disagree.
+// today's PNL - checked on two sources side by side: the dashboard PNL (11011 best source) and 1880 (GC View 3).
+// A seller is a hit if ANY rule's conditions and every target hold. New / dropped = vs the latest earlier day's snapshot.
 const HIT_META = {
   objective: {label:"Objective hit", order:1},
   missed: {label:"Missed hit", order:2},
@@ -2922,44 +2922,58 @@ const HIT_RULE_TEXT = {
   "3a": "W1 & W3 spend ≥₹3k and PNL ≥5% in both; W2 spend <₹1k",
   "3b": "W1 spend ≥₹3k and PNL ≥5%; W2 spend ₹2.5k–3k and PNL ≥3%",
 };
+const HIT_SRC = { either:"Either source", dash:"Dashboard PNL", "1880":"1880", both:"Both agree", differ:"Sources disagree" };
 function hitWeekLabel(i){
   const w = ((HITS && HITS.weeks) || []).find(x=>x.w===i);
   return w ? `W${i} · ${fmtDateLabel(w.from)}–${fmtDateLabel(w.to)}` : `W${i}`;
 }
 function hitPnlHtml(p, sp){ return p!=null && p!==0 ? `<span class="${pnlColorClass(p, sp)}">${p.toFixed(1)}%</span>` : '<span class="na">—</span>'; }
-function hit1880Html(x){
-  if(!x.has1880) return '<span class="na" title="No 1880 rows for this seller in W1–W3">no 1880 data</span>';
-  const pn = [1,2,3].map(i=>x.p1880[i-1]!=null && x.p1880[i-1]!==0 ? x.p1880[i-1].toFixed(1)+"%" : "—").join(" / ");
-  const ok = x.hit1880===x.type;
-  const sp = [1,2,3].map(i=>x.s1880 && x.s1880[i-1]!=null ? fmtMoney(x.s1880[i-1]) : "—").join(" / ");
-  return `${ok ? '<span class="clr-green">✓ Same</span>' : `<span class="clr-red">✗ ${x.hit1880 ? escapeHtml(HIT_META[x.hit1880].label) : "Not a hit"}</span>`}<div class="ts-meta mono">${pn}</div><div class="ts-meta mono" title="1880 spend W1 / W2 / W3">${sp}</div>`;
+function hitSrcOk(x, src){
+  if(src==="dash") return !!x.type;
+  if(src==="1880") return !!x.hit1880;
+  if(src==="both") return !!x.type && x.type===x.hit1880;
+  if(src==="differ") return x.type!==x.hit1880;
+  return true;
+}
+// the hit type a row counts as under the chosen source (for the type filter / sort)
+function hitTypesFor(x, src){
+  if(src==="dash") return [x.type].filter(Boolean);
+  if(src==="1880") return [x.hit1880].filter(Boolean);
+  return [...new Set([x.type, x.hit1880].filter(Boolean))];
+}
+function hitCellHtml(t, rule, change, since, has){
+  if(has===false) return '<span class="na" title="No 1880 rows for this seller in W1–W3">no 1880 data</span>';
+  if(!t) return '<span class="na">Not a hit</span>';
+  return `<span class="cogs-target" title="${escapeHtml(HIT_RULE_TEXT[rule]||"")}">${HIT_META[t].label}</span>${change==="new" ? ' <span class="clr-green" title="Not this hit at the previous day\'s last refresh">NEW</span>' : ""}
+    <div class="ts-meta">Rule ${escapeHtml(rule)}${since ? " · since " + escapeHtml(fmtDateLabel(since)) : ""}</div>`;
 }
 function hitsTemplate(){
   if(!HITS) return `<div class="controls owner-bar"><button class="btn-download" id="hitsBackBtn">← Back to dashboard</button><b>Current hits</b></div>
     <div class="card"><div class="empty-bucket">Hits data isn't available yet — it is built on the next refresh.</div></div>`;
-  const cur = HITS.current || [];
-  const n = t=> cur.filter(x=>x.type===t).length, nn = t=> cur.filter(x=>x.type===t && x.change==="new").length;
-  const nd = t=> (HITS.dropped||[]).filter(x=>x.type===t).length;
+  const cur = HITS.current || [], dr = HITS.dropped || [];
   const prev = HITS.prevDate ? fmtDateLabel(HITS.prevDate) : null;
-  const tile = (t)=>`<div class="stat-tile"><div class="n mono">${n(t)}</div><div class="l">${HIT_META[t].label}s now</div>
-    <div class="cap">${prev ? `+${nn(t)} new · −${nd(t)} dropped vs ${prev}` : ""} · ${cur.filter(x=>x.type===t && x.hit1880===t).length} also per 1880</div></div>`;
+  const c = (k,t)=> cur.filter(x=>(k==="dash" ? x.type : x.hit1880)===t).length;
+  const cn = (k,t)=> cur.filter(x=> k==="dash" ? (x.type===t && x.change==="new") : (x.hit1880===t && x.change1880==="new")).length;
+  const cd = (k,t)=> dr.filter(x=>x.src===k && x.type===t).length;
+  const both = t=> cur.filter(x=>x.type===t && x.hit1880===t).length;
+  const tile = t=>`<div class="stat-tile"><div class="l">${HIT_META[t].label}s now</div>
+    <div class="n mono">${c("dash",t)} <span class="ts-meta">dashboard</span> · ${c("1880",t)} <span class="ts-meta">1880</span></div>
+    <div class="cap">${both(t)} on both${prev ? ` · vs ${prev}: dashboard +${cn("dash",t)} / −${cd("dash",t)}, 1880 +${cn("1880",t)} / −${cd("1880",t)}` : ""}</div></div>`;
   return `
     <div class="controls owner-bar"><button class="btn-download" id="hitsBackBtn">← Back to dashboard</button><b>Current hits</b><span class="ts-meta">as per today's PNL · ${escapeHtml(fmtDateLabel(HITS.date))} · opened from the header icon</span></div>
     <details class="caveat">
       <summary><b>How this works</b> <span class="ts-meta">— click to open</span></summary>
       <div class="caveat-body">Sellers on the roster that are <b>already</b> a hit with today's PNL (not ones that <i>can become</i> a hit — those are in the COGS suggestion view).
-      Each seller is checked in this order and placed in the first rule that fits; the hit counts only if every target of that rule is met:
-      <b>Objective hit</b> — ${HIT_RULE_TEXT["1"]}. <b>Missed hit</b> — ${HIT_RULE_TEXT["2"]}. <b>Subjective hit</b> — ${HIT_RULE_TEXT["3a"]}; or ${HIT_RULE_TEXT["3b"]}.
-      A week's PNL must also be ≥−15% and not exactly 0% (0% = no P&L in the source). Spend and PNL are the dashboard's, from the best-P&L source (Metabase 11011).
-      <b>1880 check</b> re-applies the same rules to 1880 (GC View 3)'s own PNL and spend — "✗" means 1880 does not agree it's that hit.
-      <b>New</b> / <b>dropped</b> compare with the last refresh of ${prev ? escapeHtml(prev) : "the previous day"}. <b>Since</b> = first day of the unbroken run of daily snapshots with this hit (snapshots start Wed 23 Dec 2026, so older hits show 23 Dec).
-      Weeks are Monday–Sunday; on Mondays W1–W3 move on a week, so Monday's "new" / "dropped" partly reflect the new weeks.</div>
+      A seller is a hit if every condition and target of a rule holds: <b>Objective hit</b> — ${HIT_RULE_TEXT["1"]}. <b>Missed hit</b> — ${HIT_RULE_TEXT["2"]}. <b>Subjective hit</b> — ${HIT_RULE_TEXT["3a"]}; or ${HIT_RULE_TEXT["3b"]}.
+      A week's PNL must also be ≥−15% and not exactly 0% (0% = no P&L in that source).
+      Each seller is checked on <b>two sources</b>: the <b>dashboard PNL</b> (best-P&L source from Metabase 11011 — mostly new_pnl / 7643; the buckets use this) and <b>1880</b> (GC View 3), each with its own PNL and spend (spend incl. GST in both). They often disagree — use the source filter to see either, both, or only the disagreements.
+      <b>New</b> / <b>dropped</b> compare with the last refresh of ${prev ? escapeHtml(prev) : "the previous day"}. <b>Since</b> = first day of the unbroken run of daily snapshots with that hit (snapshots start Wed 23 Dec 2026).
+      Weeks are Monday–Sunday; on Mondays W1–W3 move on a week, so Monday's new / dropped partly reflect the new weeks.</div>
     </details>
-    <div class="stats">${tile("objective")}${tile("subjective")}${tile("missed")}
-      <div class="stat-tile"><div class="n mono">${cur.filter(x=>x.change==="new").length}</div><div class="l">New today</div><div class="cap">${(HITS.dropped||[]).length} dropped${prev ? " vs "+escapeHtml(prev) : ""}</div></div>
-    </div>
+    <div class="stats">${tile("objective")}${tile("missed")}${tile("subjective")}</div>
     <div class="controls">
       <select class="field" id="hitsGmSel"><option value="">All GMs</option>${GM_LIST.map(g=>`<option value="${escapeHtml(g)}" ${state.hitsGm===g?'selected':''}>${escapeHtml(g)}</option>`).join("")}</select>
+      <select class="field" id="hitsSrcSel" title="Which source's hits to list">${Object.entries(HIT_SRC).map(([k,l])=>`<option value="${k}" ${state.hitsSrc===k?'selected':''}>Hit by: ${l}</option>`).join("")}</select>
       <div class="seg" id="hitsTypeSeg"></div>
       <input class="search" id="hitsSearch" type="text" placeholder="Search seller name or ID…" value="${escapeHtml(state.hitsQ)}">
       <button class="btn-download" data-download="hits" title="Download the current view as CSV">⬇ CSV</button>
@@ -2971,56 +2985,62 @@ function hitsTemplate(){
 function renderHitsTable(){
   const wrap = document.getElementById("hitsTableWrap");
   if(!wrap || !HITS) return;
+  const src = state.hitsSrc;
   const match = x=> (!state.hitsGm || x.gm===state.hitsGm) && (!state.hitsQ || (x.name||"").toLowerCase().includes(state.hitsQ.toLowerCase()) || x.id.toLowerCase().includes(state.hitsQ.toLowerCase()));
-  const base = (HITS.current||[]).filter(match);
+  const base = (HITS.current||[]).filter(match).filter(x=>hitSrcOk(x, src));
+  const isNew = x=> (src!=="1880" && x.type && x.change==="new") || (src!=="dash" && x.hit1880 && x.change1880==="new");
   const seg = document.getElementById("hitsTypeSeg");
   if(seg){
-    seg.innerHTML = [["all","All",base.length], ["new","New today",base.filter(x=>x.change==="new").length], ...Object.entries(HIT_META).map(([k,m])=>[k,m.label,base.filter(x=>x.type===k).length])]
-      .map(([v,l,c])=>`<button data-v="${v}" class="${state.hitsType===v?'active':''}">${l} (${c})</button>`).join("");
+    seg.innerHTML = [["all","All",base.length], ["new","New today",base.filter(isNew).length], ...Object.entries(HIT_META).map(([k,m])=>[k,m.label,base.filter(x=>hitTypesFor(x,src).includes(k)).length])]
+      .map(([v,l,cn])=>`<button data-v="${v}" class="${state.hitsType===v?'active':''}">${l} (${cn})</button>`).join("");
   }
-  let rows = state.hitsType==="all" ? base : state.hitsType==="new" ? base.filter(x=>x.change==="new") : base.filter(x=>x.type===state.hitsType);
+  let rows = state.hitsType==="all" ? base : state.hitsType==="new" ? base.filter(isNew) : base.filter(x=>hitTypesFor(x,src).includes(state.hitsType));
   const acc = (x,f)=>{
-    if(f==="type") return HIT_META[x.type].order * 10 + (x.change==="new" ? 0 : 1);
-    if(/^[ps][123]$/.test(f)) return (f[0]==="p" ? x.pnl : x.spend)[+f[1]-1];
-    if(f==="c1880") return x.hit1880===x.type ? 1 : 0;
+    if(f==="type") return Math.min(...hitTypesFor(x, src).map(t=>HIT_META[t].order), 9) * 10 + (isNew(x) ? 0 : 1);
+    if(f==="t1880") return x.hit1880 ? HIT_META[x.hit1880].order : 9;
+    if(f==="tdash") return x.type ? HIT_META[x.type].order : 9;
+    if(/^[pqs][123]$/.test(f)) return (f[0]==="p" ? x.pnl : f[0]==="q" ? x.p1880 : x.spend)[+f[1]-1];
     return x[f];
   };
   rows = sortRows(rows, state.hitsSort.field, state.hitsSort.dir, acc);
-  window._hitsColsForExport = [{key:"id",label:"Seller ID"},{key:"name",label:"Seller Name"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"src",label:"PNL source"},
-    {key:"type",label:"Hit"},{key:"rule",label:"Rule"},{key:"change",label:`Change vs ${HITS.prevDate||"previous day"}`},{key:"since",label:"Hit since"},
-    ...[1,2,3].flatMap(i=>[{key:`s${i}`,label:`W${i} Spend`},{key:`p${i}`,label:`W${i} PNL %`}]),
-    ...[1,2,3].map(i=>({key:`q${i}`,label:`1880 W${i} PNL %`})),{key:"h1880",label:"Hit per 1880"}];
+  const lbl = (t,r)=> t ? `${HIT_META[t].label} (rule ${r})` : "Not a hit";
+  window._hitsColsForExport = [{key:"id",label:"Seller ID"},{key:"name",label:"Seller Name"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"src",label:"Dashboard PNL source"},
+    {key:"hd",label:"Hit · dashboard PNL"},{key:"cd",label:`Dashboard change vs ${HITS.prevDate||"previous day"}`},{key:"h8",label:"Hit · 1880"},{key:"c8",label:`1880 change vs ${HITS.prevDate||"previous day"}`},
+    ...[1,2,3].flatMap(i=>[{key:`s${i}`,label:`W${i} Spend (dashboard)`},{key:`p${i}`,label:`W${i} PNL % (dashboard)`},{key:`t${i}`,label:`W${i} Spend (1880)`},{key:`q${i}`,label:`W${i} PNL % (1880)`}])];
   window._hitsRowsForExport = rows.map(x=>{
-    const r = {id:x.id, name:x.name, gm:x.gm, gc:x.gc||"", src:x.src, type:HIT_META[x.type].label, rule:`${x.rule}: ${HIT_RULE_TEXT[x.rule]}`,
-      change:x.change==="new" ? (x.prevType ? `New (was ${HIT_META[x.prevType].label})` : "New") : "Already", since:x.since,
-      h1880: x.has1880 ? (x.hit1880 ? HIT_META[x.hit1880].label : "Not a hit") : "no 1880 data"};
-    [1,2,3].forEach(i=>{ r[`s${i}`] = x.spend[i-1]!=null ? Math.round(x.spend[i-1]) : ""; r[`p${i}`] = x.pnl[i-1]!=null ? x.pnl[i-1] : ""; r[`q${i}`] = x.p1880[i-1]!=null ? x.p1880[i-1] : ""; });
+    const r = {id:x.id, name:x.name, gm:x.gm, gc:x.gc||"", src:x.src, hd:lbl(x.type,x.rule), cd:x.change||"", h8:x.has1880 ? lbl(x.hit1880,x.rule1880) : "no 1880 data", c8:x.change1880||""};
+    [1,2,3].forEach(i=>{ r[`s${i}`] = x.spend[i-1]!=null ? Math.round(x.spend[i-1]) : ""; r[`p${i}`] = x.pnl[i-1]!=null ? x.pnl[i-1] : "";
+      r[`t${i}`] = x.s1880[i-1]!=null ? Math.round(x.s1880[i-1]) : ""; r[`q${i}`] = x.p1880[i-1]!=null ? x.p1880[i-1] : ""; });
     return r;
   });
   const th = (key,label,cls="")=>`<th data-sort="${key}" class="sortable ${cls}">${label}${sortArrow(key, state.hitsSort)}</th>`;
   wrap.innerHTML = !rows.length ? `<div class="empty-bucket">No sellers match this filter.</div>` : `<table class="movement cogs-table">
     <thead>
-      <tr><th colspan="5" class="grp-blank"></th>${[1,2,3].map(i=>`<th class="daycol wk-grp" colspan="2">${escapeHtml(hitWeekLabel(i))}</th>`).join("")}<th class="grp-blank wk-grp"></th></tr>
-      <tr>${th("name","Seller")}${th("gm","GM")}${th("gc","GC")}${th("type","Hit")}${th("since","Since")}
-        ${[1,2,3].map(i=>`${th(`s${i}`,"Spend","daycol wk-grp")}${th(`p${i}`,"PNL","daycol")}`).join("")}${th("c1880","1880 check<div class=\"ts-meta\">W1 / W2 / W3 PNL, then spend</div>","wk-grp")}</tr>
+      <tr><th colspan="5" class="grp-blank"></th>${[1,2,3].map(i=>`<th class="daycol wk-grp" colspan="3">${escapeHtml(hitWeekLabel(i))}</th>`).join("")}</tr>
+      <tr>${th("name","Seller")}${th("gm","GM")}${th("gc","GC")}${th("tdash","Hit · dashboard PNL")}${th("t1880","Hit · 1880")}
+        ${[1,2,3].map(i=>`${th(`s${i}`,"Spend","daycol wk-grp")}${th(`p${i}`,"PNL<div class=\"ts-meta\">dashboard</div>","daycol")}${th(`q${i}`,"PNL<div class=\"ts-meta\">1880</div>","daycol")}`).join("")}</tr>
     </thead>
     <tbody>${rows.map(x=>`<tr>
       <td>${escapeHtml(x.name)}<div class="sid">${escapeHtml(x.id)}${copyIdBtn(x.id)}</div></td>
       <td>${escapeHtml(x.gm)}</td>
       <td>${x.gc ? escapeHtml(x.gc) : '<span class="na">—</span>'}</td>
-      <td title="${escapeHtml(HIT_RULE_TEXT[x.rule])}"><span class="cogs-target">${HIT_META[x.type].label}</span>${x.change==="new" ? ' <span class="clr-green" title="Not this hit at the previous day\'s last refresh">NEW</span>' : ""}<div class="ts-meta">Rule ${escapeHtml(x.rule)} · <span class="src-tag">${escapeHtml(x.src)}</span></div></td>
-      <td class="mono">${escapeHtml(fmtDateLabel(x.since))}</td>
-      ${[1,2,3].map(i=>`<td class="daycol mono wk-grp">${x.spend[i-1]!=null ? fmtMoney(x.spend[i-1]) : "—"}</td><td class="daycol mono">${hitPnlHtml(x.pnl[i-1], x.spend[i-1])}</td>`).join("")}
-      <td class="wk-grp">${hit1880Html(x)}</td>
+      <td>${hitCellHtml(x.type, x.rule, x.change, x.since)}<div class="ts-meta"><span class="src-tag">${escapeHtml(x.src)}</span></div></td>
+      <td>${hitCellHtml(x.hit1880, x.rule1880, x.change1880, x.since1880, x.has1880)}</td>
+      ${[1,2,3].map(i=>{
+        const s8 = x.s1880[i-1], sd = x.spend[i-1];
+        const diff = s8 && sd && Math.abs(s8-sd) > 50;
+        return `<td class="daycol mono wk-grp">${sd!=null ? fmtMoney(sd) : "—"}${diff ? `<div class="ts-meta" title="1880 spend">1880 ${fmtMoney(s8)}</div>` : ""}</td><td class="daycol mono">${hitPnlHtml(x.pnl[i-1], sd)}</td><td class="daycol mono">${hitPnlHtml(x.p1880[i-1], s8)}</td>`;
+      }).join("")}
     </tr>`).join("")}</tbody>
   </table>`;
   const dw = document.getElementById("hitsDroppedWrap");
   if(dw){
-    const dr = (HITS.dropped||[]).filter(match).filter(x=> state.hitsType==="all" || state.hitsType==="new" || x.type===state.hitsType);
+    const dr = (HITS.dropped||[]).filter(match).filter(x=> src==="either" || src==="differ" || (src==="both" ? true : x.src===src))
+      .filter(x=> state.hitsType==="all" || state.hitsType==="new" || x.type===state.hitsType);
     dw.innerHTML = `<div style="padding:10px 4px"><b>Dropped since ${HITS.prevDate ? escapeHtml(fmtDateLabel(HITS.prevDate)) : "the previous day"}</b> <span class="ts-meta">(${dr.length})</span></div>` +
-      (!dr.length ? `<div class="empty-bucket">None.</div>` : `<table class="movement cogs-table"><thead><tr><th>Seller</th><th>GM</th><th>Was</th><th>Why</th>${[1,2,3].map(i=>`<th class="daycol wk-grp">W${i} PNL<div class="ts-meta">then → now</div></th>`).join("")}</tr></thead>
+      (!dr.length ? `<div class="empty-bucket">None.</div>` : `<table class="movement cogs-table"><thead><tr><th>Seller</th><th>GM</th><th>Source</th><th>Was</th><th>Why</th>${[1,2,3].map(i=>`<th class="daycol wk-grp">W${i} PNL<div class="ts-meta">then → now</div></th>`).join("")}</tr></thead>
       <tbody>${dr.map(x=>`<tr><td>${escapeHtml(x.name)}<div class="sid">${escapeHtml(x.id)}${copyIdBtn(x.id)}</div></td><td>${escapeHtml(x.gm||"")}</td>
-        <td>${HIT_META[x.type].label}<div class="ts-meta">Rule ${escapeHtml(x.rule)}</div></td><td class="wrap">${escapeHtml(x.why)}</td>
+        <td>${x.src==="dash" ? "Dashboard PNL" : "1880"}</td><td>${HIT_META[x.type].label}<div class="ts-meta">Rule ${escapeHtml(x.rule||"")}</div></td><td class="wrap">${escapeHtml(x.why)}</td>
         ${[0,1,2].map(i=>`<td class="daycol mono wk-grp">${x.prevPnl[i]!=null ? x.prevPnl[i].toFixed(1)+"%" : "—"} → ${x.pnl ? hitPnlHtml(x.pnl[i], x.spend[i]) : '<span class="na">off roster</span>'}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
   }
 }
@@ -3034,6 +3054,7 @@ function wireHitsTab(){
     renderTab();
   };
   const g = document.getElementById("hitsGmSel"); if(g) g.onchange = e=>{ state.hitsGm = e.target.value || null; renderHitsTable(); };
+  const sr = document.getElementById("hitsSrcSel"); if(sr) sr.onchange = e=>{ state.hitsSrc = e.target.value; renderHitsTable(); };
   const q = document.getElementById("hitsSearch"); if(q) q.oninput = e=>{ state.hitsQ = e.target.value; renderHitsTable(); };
   const seg = document.getElementById("hitsTypeSeg"); if(seg) seg.addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return;
