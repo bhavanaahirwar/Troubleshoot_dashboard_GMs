@@ -2803,7 +2803,7 @@ function cogsTemplate(){
       <summary><b>How this works</b> <span class="ts-meta">— click to open</span></summary>
       <div class="caveat-body">Sellers whose COGS can be reduced so the account reaches the target PNL for the week. <b>COGS cut needed (₹ per order)</b> = AOV of that week × (target − PNL%) ÷ 100 — e.g. AOV ₹1,000 at −4% PNL needs ₹1,000 × (5 − (−4))% = ₹90 per order to reach 5%.
       Each seller is checked in this order and placed in the first rule that fits: <b>Objective hit</b> — ${COGS_RULE_TEXT["1"]}. <b>Missed hit</b> — ${COGS_RULE_TEXT["2"]}. <b>Subjective hit</b> — ${COGS_RULE_TEXT["3a"]}; or ${COGS_RULE_TEXT["3b"]}.
-      Sellers already at the target in every week of their rule are not listed. Spend and PNL are from the best-P&L source (Metabase 11011); a PNL of exactly 0% means the source has no P&L for that week and doesn't qualify.
+      Order: every seller is first checked for an <b>Objective hit</b>, then a <b>Missed hit</b>, then a <b>Subjective hit</b> (all targets met); only a seller that is none of these gets a COGS target here. "Already … per 1880" = 1880's own numbers already make it a hit. Spend and PNL are from the best-P&L source (Metabase 11011); a PNL of exactly 0% means the source has no P&L for that week and doesn't qualify.
       AOV comes from the same source: GC View 3 (1880), Facebook (7643), Google (7644); for new_pnl (the 523 Meta P&L) it's taken from 7643, which matches the 523 card's AOV. "—" means the source has no delivered orders that week, so no AOV. Only sellers currently on the roster are shown.</div>
     </details>
     <div class="controls">
@@ -2841,12 +2841,12 @@ function renderCogsTable(){
 
   const exportCols = [
     {key:"id",label:"Seller ID"},{key:"name",label:"Seller Name"},{key:"company",label:"Company"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"bestSource",label:"Source"},
-    {key:"target",label:"Target"},{key:"rule",label:"Rule"},
+    {key:"target",label:"Target"},{key:"rule",label:"Rule"},{key:"hit1880",label:"Already a hit per 1880"},
   ];
   [1,2,3].forEach(i=>{ exportCols.push({key:`s${i}`,label:`W${i} Spend`},{key:`p${i}`,label:`W${i} PNL %`},{key:`a${i}`,label:`W${i} AOV`},{key:`t${i}`,label:`W${i} Target PNL %`},{key:`c${i}`,label:`W${i} COGS cut per order (₹)`}); });
   window._cogsColsForExport = exportCols;
   window._cogsRowsForExport = rows.map(s=>{
-    const r = {id:s.id, name:s.name, company:s.company||"", gm:s.gm, gc:s.gc||"", bestSource:s.bestSource, target:COGS_TARGET_META[s.cogs.target].label, rule:COGS_RULE_TEXT[s.cogs.rule]};
+    const r = {id:s.id, name:s.name, company:s.company||"", gm:s.gm, gc:s.gc||"", bestSource:s.bestSource, target:COGS_TARGET_META[s.cogs.target].label, rule:COGS_RULE_TEXT[s.cogs.rule], hit1880:s.cogs.hit1880 ? HIT_META[s.cogs.hit1880].label : ""};
     [1,2,3].forEach(i=>{ const d = cogsWeekData(s,i);
       r[`s${i}`] = d.spend!=null ? Math.round(d.spend) : ""; r[`p${i}`] = d.pnl!=null ? d.pnl : "";
       r[`a${i}`] = d.plan && d.plan.aov!=null ? d.plan.aov : ""; r[`t${i}`] = d.plan ? d.plan.tgt : "";
@@ -2870,7 +2870,7 @@ function renderCogsTable(){
           <td>${escapeHtml(s.gm)}</td>
           <td>${s.gc ? escapeHtml(s.gc) : '<span class="na">—</span>'}</td>
           <td><span class="src-tag">${escapeHtml(s.bestSource)}</span></td>
-          <td title="${escapeHtml(COGS_RULE_TEXT[s.cogs.rule])}"><span class="cogs-target">${tm.label}</span><div class="ts-meta">Rule ${escapeHtml(s.cogs.rule)}</div></td>
+          <td title="${escapeHtml(COGS_RULE_TEXT[s.cogs.rule])}"><span class="cogs-target">${tm.label}</span><div class="ts-meta">Rule ${escapeHtml(s.cogs.rule)}</div>${s.cogs.hit1880 ? `<div class="clr-yellow" title="On 1880's own PNL + spend this seller is already a hit (see Current hits)">Already ${escapeHtml(HIT_META[s.cogs.hit1880].label.toLowerCase())} per 1880</div>` : ""}</td>
           ${[1,2,3].map(i=>{
             const d = cogsWeekData(s,i);
             const dim = d.plan ? "" : " cogs-off";
