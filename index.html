@@ -24,7 +24,7 @@
     --pending-fg:#92400e; --pending-bg:#fef3c7;
     --auto-fg:#3730a3; --auto-bg:#e0e7ff;
     --up-fg:#059669; --down-fg:#dc2626; --flat-fg:#8b93a1;
-    --b-objective:#7c3aed; --b-potential:#059669; --b-breakeven:#0d9488; --b-health:#2563eb; --b-pending:#dc2626; --b-zerogmv:#c2410c;
+    --b-objective:#7c3aed; --b-potential:#059669; --b-breakeven:#0d9488; --b-health:#2563eb; --b-pending:#dc2626; --b-zerogmv:#c2410c; --b-priority:#b45309; --prio-bg:#fef3c7;
     --shadow: 0 1px 2px rgba(20,22,30,.04), 0 8px 24px rgba(20,22,30,.06);
     --tr-c1:#2a78d6; --tr-c2:#eb6834; --tr-c3:#1baf7a; --tr-c4:#a3a9b8;
     --wl-b1:#104281; --wl-b2:#2a78d6; --wl-b3:#86b6ef;
@@ -41,7 +41,7 @@
       --pending-fg:#fbbf6a; --pending-bg:#3a2a12;
       --auto-fg:#b4bbff; --auto-bg:#242763;
       --up-fg:#34d399; --down-fg:#f0554f; --flat-fg:#6d7382;
-      --b-objective:#a78bfa; --b-potential:#34d399; --b-breakeven:#2dd4bf; --b-health:#5b8cff; --b-pending:#f0554f; --b-zerogmv:#fb923c;
+      --b-objective:#a78bfa; --b-potential:#34d399; --b-breakeven:#2dd4bf; --b-health:#5b8cff; --b-pending:#f0554f; --b-zerogmv:#fb923c; --b-priority:#fbbf24; --prio-bg:rgba(251,191,36,.14);
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
     --tr-c1:#3987e5; --tr-c2:#d95926; --tr-c3:#199e70; --tr-c4:#5d6476;
     --wl-b1:#b7d3f6; --wl-b2:#5598e7; --wl-b3:#1c5cab;
@@ -57,7 +57,7 @@
     --pending-fg:#fbbf6a; --pending-bg:#3a2a12;
     --auto-fg:#b4bbff; --auto-bg:#242763;
     --up-fg:#34d399; --down-fg:#f0554f; --flat-fg:#6d7382;
-    --b-objective:#a78bfa; --b-potential:#34d399; --b-breakeven:#2dd4bf; --b-health:#5b8cff; --b-pending:#f0554f; --b-zerogmv:#fb923c;
+    --b-objective:#a78bfa; --b-potential:#34d399; --b-breakeven:#2dd4bf; --b-health:#5b8cff; --b-pending:#f0554f; --b-zerogmv:#fb923c; --b-priority:#fbbf24; --prio-bg:rgba(251,191,36,.14);
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
     --tr-c1:#3987e5; --tr-c2:#d95926; --tr-c3:#199e70; --tr-c4:#5d6476;
     --wl-b1:#b7d3f6; --wl-b2:#5598e7; --wl-b3:#1c5cab;
@@ -176,6 +176,20 @@
   .last-ts-type.m{ background:var(--done-bg); color:var(--done-fg); }
   .last-ts-type.a{ background:var(--auto-bg); color:var(--auto-fg); }
   .empty-bucket, .empty-state{ padding:24px; text-align:center; color:var(--text-faint); font-size:12.5px; }
+
+  /* weekly BH priority list (2026-12-29) */
+  .prio-tag{ display:inline-block !important; width:fit-content; font-size:9px; font-weight:700; padding:1px 6px; border-radius:999px; background:var(--prio-bg); color:var(--b-priority); border:1px solid var(--b-priority); margin-left:5px; white-space:nowrap; vertical-align:middle; }
+  .prio-line{ font-size:10px; font-weight:500; color:var(--b-priority); margin-top:2px; line-height:1.35; }
+  .prio-banner{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; background:var(--prio-bg); border:1px solid var(--b-priority); border-left-width:4px; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:12.5px; }
+  .prio-banner b{ color:var(--b-priority); }
+  .prio-banner .prio-btns{ margin-left:auto; display:flex; gap:8px; flex-wrap:wrap; }
+  .prio-banner button{ border:1px solid var(--b-priority); background:var(--surface); color:var(--b-priority); border-radius:8px; padding:6px 11px; font-size:12px; font-weight:600; }
+  .prio-banner button.active{ background:var(--b-priority); color:var(--surface); }
+  .card.prio-card{ border:1px solid var(--b-priority); border-top-width:4px; }
+  .prio-list{ max-height:560px; overflow:auto; border:1px solid var(--border); border-radius:10px; margin-top:12px; }
+  .prio-list thead th{ position:sticky; top:0; background:var(--surface-2); z-index:1; }
+  .prio-card tr[data-prgm]{ cursor:pointer; }
+  .prio-card tr[data-prgm]:hover td, .prio-card tr.sel td{ background:var(--prio-bg); }
 
   .card{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; margin-bottom:14px; }
   .card h2{ font-size:14px; margin-bottom:10px; }
@@ -532,8 +546,10 @@
 </div>
 
 <script>
-const BUCKET_ORDER = ["zero_gmv","objective_hit","potential","breakeven_potential","bucket_health","rest_ts_pending"];
+const BUCKET_ORDER = ["priority","zero_gmv","objective_hit","potential","breakeven_potential","bucket_health","rest_ts_pending"];
 const BUCKET_META = {
+  // weekly list from data/priority_sellers.json: GM mandate that week whatever the bucket or auto tag (2026-12-29)
+  priority: {label:"★ BH Priority", desc:"GM mandate this week: close to the Bucket Health line. Only a TS logged by the GM counts; an auto TS does not", color:"var(--b-priority)", deadline:"This week", isPriority:true},
   zero_gmv: {label:"Zero GMV (Monday Task)", desc:"W1 spend >₹1,000 but zero orders — mandatory Monday troubleshoot task", color:"var(--b-zerogmv)", deadline:"Monday only", isZeroGmv:true},
   objective_hit: {label:"Objective Hit", desc:"W1 & W2 both ≥3k spend, ≥5% PNL — sustained profitability", color:"var(--b-objective)", deadline:"Till Tuesday"},
   potential: {label:"Potential (Profitable >5%)", desc:"W1 ≥3k spend, ≥5% PNL", color:"var(--b-potential)", deadline:"Till Tuesday"},
@@ -626,6 +642,7 @@ document.getElementById("themeBtn").onclick = cycleTheme;
 let SELLERS = [];
 let COMPLIANCE_WEEKS = {};   // weekKey -> doc
 let TS_TRENDS = {gms:{}, days:{}, weeks:{}, dayElig:{}};   // data/ts_trends.json (TS trends card)
+let PRIORITY = {};   // data/priority_sellers.json: {week: {title, sellers}} (weekly BH priority list, GM mandate)
 let HITS = null;     // data/hits.json (Current hits view)
 let DAMAGE = null;   // data/damage_control.json (Damage control view, auto TS tagged accounts)
 let TAG_TRENDS = {gms:{}, weeks:{}};   // data/tag_trends.json (Auto TS tag tracking card, card 19132 rules)
@@ -649,6 +666,7 @@ let state = {
   trView: "day", trWk: {day: [], week: []}, trGm: "__all__", wlMetric: "manual", wlWeek: null, trRange: 14, trSel: null, trSort: { field: "elig", dir: "desc" }, tgGm: "__all__", tgN: 0, tgWk: null,
   bucketSort: { field: "gm", dir: "asc" }, zgSort: { field: "rate", dir: "desc" }, trendSortBy: "current", trendMetric: "manual",
   moveWeek: null, moveGm: null, moveQ: "", moveRto: "all", moveSort: { field: "name", dir: "asc" },
+  prioOnly: false, prGm: null, prStatus: "all",
   hitsGm: null, hitsQ: "", hitsType: "all", hitsSrc: "either", hitsSort: { field: "type", dir: "asc" },
   cogsGm: null, cogsQ: "", cogsTarget: "all", cogsSort: { field: "target", dir: "asc" },
   dcGm: null, dcQ: "", dcRule: "all", dcTs: "all", dcSort: { field: "n", dir: "desc" },
@@ -700,6 +718,14 @@ function gmEligS(s){ return s.gmReq !== undefined ? !!(s.eligible && s.gmReq) : 
 function gmPendS(s){ return s.gmReq !== undefined ? gmEligS(s) && !s.gmDone : gmEligS(s) && !s.tsDone; }
 function zgStrict(s, inZg){ return inZg && !s.zgNoMandate; }  // W50: Zero GMV had no GM mandate (any TS counts)
 function isGmPending(s, inZg){ return s.gmReq !== undefined ? (zgStrict(s, inZg) ? !s.hasManualTs : gmPendS(s)) : !s.tsDone && (inZg || eligType(s) === "manual"); }
+function inBucketGroup(s, bk){  // one group per seller in the queue: Zero GMV, then BH priority, then the PNL bucket
+  if(BUCKET_META[bk].isZeroGmv) return isZG(s);
+  if(isZG(s)) return false;
+  return BUCKET_META[bk].isPriority ? !!s.priority : s.bucket === bk && !s.priority;
+}
+// only for a priority seller shown under Zero GMV: the others already sit in the BH Priority group
+function prioTag(s){ return s.priority && isZG(s) ? '<span class="prio-tag" title="On this week\'s BH priority list: GM TS needed">★ PRIORITY</span>' : ""; }
+function prioProblem(x){ return [x.problem, x.reason].filter(Boolean).join(": "); }
 function selfLogHtml(s, inZg){
   if(!isGmPending(s, inZg)) return "";
   return `<label class="self-log" title="Your own note for today, saved only on this device. The official status updates on the next refresh."><input type="checkbox" data-selflog="${escapeHtml(s.id)}" ${SELF_LOG[s.id] ? "checked" : ""}> TS logged</label>`;
@@ -712,9 +738,10 @@ function pendCell(n){ return n==null ? '<span class="na">—</span>' : `<span cl
 function eligLabel(s){
   const et = eligType(s);
   if(et==="auto" && isZG(s) && s.zgNoMandate) return "Auto (tagged auto) — Zero GMV: this week an auto TS counts (no GM mandate)";
-  if(et==="auto" && s.gmReq) return "Auto (tagged auto) — counted in auto TS, and the GM must also log a TS (" + (isZG(s) ? "Zero GMV" : "performance bucket") + ")";
+  if(et==="auto" && s.gmReq) return "Auto (tagged auto) — counted in auto TS, and the GM must also log a TS (" + (isZG(s) ? "Zero GMV" : s.priority ? "BH priority list" : "performance bucket") + ")";
   if(et==="auto") return "Auto (tagged auto in the auto-TS program)";
   if(et==="manual" && isZG(s)) return s.zgNoMandate ? "Manual (GM) — Zero GMV: this week any TS counts, an auto TS too (no GM mandate)" : "Manual (GM) — Zero GMV: needs a manual TS from the GM";
+  if(et==="manual" && s.priority) return "Manual (GM) — BH priority list: needs a TS from the GM this week";
   if(et==="manual") return s.autoTag ? "Manual (GM) — tagged auto, but this bucket needs a manual TS" : "Manual (GM)";
   return '<span class="na">not eligible — not counted in compliance</span>';
 }
@@ -732,9 +759,9 @@ function lastTsHtml(s, detail){
 function tsStatusHtml(s, detail, inZg){
   const et = zgStrict(s, inZg) ? "manual" : eligType(s);
   const mand = !!s.gmMandate;   // Zero GMV / Objective / Potential / Breakeven / BH: the GM must log a TS (card 19132 rules)
-  const why = isZG(s) ? "Zero GMV" : ((BUCKET_META[s.bucket]||{}).label || "This bucket");
+  const why = isZG(s) ? "Zero GMV" : s.priority ? "BH priority list" : ((BUCKET_META[s.bucket]||{}).label || "This bucket");
   const tag = et==="auto" ? (mand
-    ? '<span class="elig-tag" title="Tagged auto, but this bucket is a GM mandate: the GM must log a TS">AUTO TAG · GM MANDATE</span>'
+    ? '<span class="elig-tag" title="Tagged auto, but this seller is a GM mandate: the GM must log a TS">AUTO TAG · GM MANDATE</span>'
     : '<span class="elig-tag" title="Tagged auto in the auto-TS program">AUTO-ELIGIBLE</span>') : "";
   if(!s.eligible && !isZG(s)){
     if(s.hasManualTs) return `<span class="status-pill done">GM TS logged</span><div class="ts-meta">Seller not eligible this week; counts toward Total compliance of GM</div>`;
@@ -765,6 +792,7 @@ function flattenSnapshot(gmDocs){
     if(d.updatedAt && (!latest || d.updatedAt > latest)) latest = d.updatedAt;
   });
   sellers.forEach(s=>{
+    s.prioFlag = !!s.priority;
     s.tsEligType = eligType(s); s.autoTag = !!s.autoTag; s.countedInCompliance = !!(s.eligible && s.tsDone);
     if(s.hasManualTs === undefined) s.hasManualTs = s.tsType === "manual_ts";
     if(s.hasAutoTs === undefined) s.hasAutoTs = s.tsType === "auto_ts";
@@ -932,6 +960,18 @@ document.getElementById("appRoot").addEventListener("click", e=>{
   const rowEl = e.target.closest(".row[data-id]");
   if(rowEl){ openSellerDetail(rowEl.dataset.id); return; }
 
+  if(e.target.closest("[data-prio-only]")){ state.prioOnly = !state.prioOnly; renderQueueStats(); renderBuckets(); return; }
+  if(e.target.closest("[data-prio-track]")){
+    state.complianceWeek = null; state.prGm = state.gm; state.prStatus = "all";
+    document.querySelector('#tabs button[data-t="compliance"]').click();
+    const c = document.getElementById("prioCard"); if(c) c.scrollIntoView({block:"start"});
+    return;
+  }
+  const prsEl = e.target.closest("[data-prstatus]");
+  if(prsEl){ state.prStatus = prsEl.dataset.prstatus; renderCompliance(); return; }
+  const prgEl = e.target.closest("[data-prgm]");
+  if(prgEl){ const g = prgEl.dataset.prgm || null; state.prGm = state.prGm === g ? null : g; renderCompliance(); return; }
+
   const bsortEl = e.target.closest("[data-bsort]");
   if(bsortEl){ toggleSort(state.bucketSort, bsortEl.dataset.bsort); renderCompliance(); return; }
   const zsortEl = e.target.closest("[data-zsort]");
@@ -976,7 +1016,7 @@ document.getElementById("appRoot").addEventListener("click", e=>{
   if(dlBucketEl){
     const bk = dlBucketEl.dataset.downloadBucket;
     const bkMeta = BUCKET_META[bk];
-    const bkPred = bkMeta.isZeroGmv ? (s=>isZG(s)) : (s=>s.bucket===bk && !isZG(s));
+    const bkPred = s=> inBucketGroup(s, bk);
     const rows = sortRows(SELLERS.filter(s=>passesFilter(s, !!bkMeta.isZeroGmv) && bkPred(s)), state.sort.field, state.sort.dir);
     const cols = [
       {key:"id",label:"Seller ID"}, {key:"name",label:"Seller Name"}, {key:"adAccountId",label:"Meta Ad Account ID",text:true}, {key:"company",label:"Company"},
@@ -1076,6 +1116,11 @@ document.getElementById("appRoot").addEventListener("click", e=>{
         {key:"mE",label:"Manual TS on manual-eligible"},{key:"mA",label:"Manual TS on auto-eligible"},{key:"onElig",label:"Manual TS - out of eligible"},
         {key:"apart",label:"Manual TS - apart from eligible"},{key:"man",label:"Manual TS - total"},{key:"auto",label:"Auto TS logged"},
         {key:"mrate",label:"Manual TS compliance %"},{key:"rate",label:"Total compliance %"},
+      ]);
+    } else if(kind === "priority"){
+      downloadCsv(`bh_priority_${state.complianceWeek||"week"}${state.prGm ? "_" + state.prGm.replace(/\s+/g,"_") : ""}.csv`, window._prioRowsForExport || [], [
+        {key:"id",label:"Seller ID"},{key:"seller",label:"Seller name"},{key:"name",label:"Company (list)"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"status",label:"GM TS status"},
+        {key:"lastBy",label:"TS by"},{key:"tsDate",label:"TS date"},{key:"pnl",label:"PNL on list %"},{key:"spend",label:"Spend on list"},{key:"orders",label:"Orders on list"},{key:"problemTxt",label:"Main problem"},{key:"target",label:"What takes it to the line"},
       ]);
     } else if(kind === "zero-gmv-compliance"){
       const rows = window._zeroGmvRowsForExport || [];
@@ -1179,6 +1224,7 @@ function queueTemplate(){
       <b>Zero GMV (Monday Task)</b> is a separate, independent track from the 5 PNL-based buckets above — a seller can appear there regardless of their regular bucket, since it's driven by a dedicated Monday task list, not weekly PNL. Only tasks <b>scheduled on this week's Monday</b> are included — tasks created later in the week are not part of it. Zero GMV sellers stay in the GM's list and are counted in the main totals as manual-eligible; only a <b>manual TS from the GM</b> counts as done — an auto TS does not. Each Zero GMV seller is listed only in the Zero GMV section (not again in its PNL bucket), so the sections add up to the GM's pending count. <b>"TS logged" tick:</b> GMs can tick a pending seller once they've done the TS, as a note to themselves for the day. It's saved only on that device, doesn't change any count, and clears when the next refresh shows the TS in the log.
       </div>
     </details>
+    <div id="prioBanner"></div>
     <div class="stats" id="statsRow"></div>
     <div class="controls">
       <div class="seg" id="scopeSeg">
@@ -1212,6 +1258,7 @@ function queueTemplate(){
 function passesFilter(s, inZg){
   if(state.gm && s.gm !== state.gm) return false;
   if(state.gc != null && (s.gc||"") !== state.gc) return false;
+  if(state.prioOnly && !s.priority) return false;
   if(state.q){
     const q = state.q.toLowerCase();
     if(!(s.name.toLowerCase().includes(q) || (s.company||"").toLowerCase().includes(q) || s.id.toLowerCase().includes(q) || (s.adAccountId||"").includes(q))) return false;
@@ -1234,7 +1281,17 @@ function passesFilter(s, inZg){
   return true;
 }
 
+function renderPrioBanner(){
+  const el = document.getElementById("prioBanner");
+  if(!el) return;
+  const all = SELLERS.filter(s=> s.priority && (!state.gm || s.gm===state.gm) && (state.gc == null || (s.gc||"") === state.gc));
+  if(!SELLERS.some(s=>s.priority)){ el.innerHTML = ""; return; }
+  const done = all.filter(s=>s.gmDone).length;
+  el.innerHTML = `<div class="prio-banner"><span><b>★ BH priority this week</b> — ${escapeHtml(state.gm || "All GMs")}${state.gc != null ? " · GC " + escapeHtml(state.gc || "not set") : ""}: <b class="mono">${done}/${all.length}</b> GM TS done · <b class="mono">${all.length-done}</b> pending</span>
+    <span class="prio-btns"><button data-prio-only class="${state.prioOnly?'active':''}" aria-pressed="${state.prioOnly}">${state.prioOnly ? "Showing only these ✕" : "Show only these"}</button><button data-prio-track>Compliance tracker</button></span></div>`;
+}
 function renderQueueStats(){
+  renderPrioBanner();
   const scoped = SELLERS.filter(s=> (!state.gm || s.gm===state.gm) && (state.gc == null || (s.gc||"") === state.gc));
   const eligible = scoped.filter(s=>s.eligible);
   const done = eligible.filter(s=>s.tsDone);
@@ -1253,7 +1310,7 @@ function renderQueueStats(){
   const tiles = [
     {n:eligible.length, l:"Eligible for TS", cap:`${autoE.length} auto · ${manE.length} manual — ${state.gm || "All GMs"}${state.gc != null ? " · GC " + (state.gc || "not set") : ""}`},
     {n:pctTxt(done.length, eligible.length), l:"Total compliance", cap:`${done.length}/${eligible.length} done · ${doneManual} manual TS · ${doneAuto} auto TS`},
-    {n:pctTxt(manD, gmE.length), l:v19 ? "GM TS compliance" : "Manual TS compliance", cap:v19 ? `${manD}/${gmE.length} GM-eligible done (${manE.length} manual tag + ${gmE.length - manE.length} auto tag in a GM-mandate bucket)` : `${manD}/${manE.length} manual-eligible done`},
+    {n:pctTxt(manD, gmE.length), l:v19 ? "GM TS compliance" : "Manual TS compliance", cap:v19 ? `${manD}/${gmE.length} GM-eligible done (${manE.length} manual tag + ${gmE.length - manE.length} auto tag with a GM mandate)` : `${manD}/${manE.length} manual-eligible done`},
     {n:pctTxt(manGm+manOnAuto+manOnNotElig, gmE.length), l:"Total compliance of GM", cap:`(${manGm} + ${manOnAuto} on other auto-tag + ${manOnNotElig} on not eligible) / ${gmE.length}`},
     {n:pctTxt(autoD, autoE.length), l:"Auto TS compliance", cap:`${autoD}/${autoE.length} auto TS done`},
     {n:gmE.length-manD, l:"GM pending", cap:`+ ${autoE.length-autoD} awaiting auto TS (not on GM)${(()=>{ const m = scoped.filter(s=>s.eligible && isGmPending(s, false) && SELF_LOG[s.id]).length; return m ? ` · ${m} ticked "TS logged" by you` : ""; })()}`},
@@ -1342,7 +1399,7 @@ function rowHtml(s, inZg){
   const statusHtml = tsStatusHtml(s, false, inZg);
   const marked = isGmPending(s, inZg) && SELF_LOG[s.id];
   return `<div class="row${marked ? ' self-logged' : ''}" data-id="${escapeHtml(s.id)}" tabindex="0" role="button">
-    <div class="seller" data-label="Seller">${escapeHtml(s.name)}<div class="sid"><span class="sid-txt" title="${escapeHtml(s.id)}">${escapeHtml(s.id)}</span>${copyIdBtn(s.id)}</div></div>
+    <div class="seller" data-label="Seller">${escapeHtml(s.name)}${prioTag(s)}<div class="sid"><span class="sid-txt" title="${escapeHtml(s.id)}">${escapeHtml(s.id)}</span>${copyIdBtn(s.id)}</div>${s.priority ? `<div class="prio-line" title="To reach the line: ${escapeHtml(s.priority.target)}">${escapeHtml(prioProblem(s.priority))}</div>` : ""}</div>
     <div class="acct-cell" data-label="Ad Account">${adAcctHtml(s)}</div>
     <div data-label="GM" title="${escapeHtml(s.gm)}">${escapeHtml(s.gm)}<span class="gc-sub" title="GC: ${escapeHtml(s.gc||'—')}">${escapeHtml(s.gc||'—')}</span></div>
     <div data-label="GC" title="${escapeHtml(s.gc||'')}">${escapeHtml(s.gc||'—')}</div>
@@ -1375,9 +1432,8 @@ function renderBuckets(){
   if(!el) return;
   el.innerHTML = BUCKET_ORDER.map(bk=>{
     const meta = BUCKET_META[bk];
-    const unsorted = meta.isZeroGmv
-      ? SELLERS.filter(s=>isZG(s) && passesFilter(s, true))
-      : SELLERS.filter(s=>s.bucket===bk && !isZG(s) && passesFilter(s, false));
+    if(meta.isPriority && !SELLERS.some(s=>s.priority)) return "";  // no list this week
+    const unsorted = SELLERS.filter(s=> inBucketGroup(s, bk) && passesFilter(s, !!meta.isZeroGmv));
     const rows = sortRows(unsorted, state.sort.field, state.sort.dir);
     const collapsed = state.collapsed[bk] ? "collapsed" : "";
     return `<div class="bucket ${collapsed}" data-bucket="${bk}">
@@ -1459,6 +1515,7 @@ function openSellerDetail(id){
         <div><label>S/GMV L7D <span class="ts-meta">(Meta spend ÷ GMV, last 7 days)</span></label><div>${sGmvHtml(s.sGmvL7d, s.l7dMetaSpend)}</div></div>
         <div><label>Eligible via</label><div>${s.eligibleViaW1?'<span class="status-pill done">W1</span>':''} ${s.eligibleViaL7d?'<span class="status-pill done">L7D</span>':''}${(s.zeroGmv&&s.zeroGmv.isZeroGmv)?'<span class="status-pill" style="background:var(--b-zerogmv);color:#fff;">Zero GMV</span>':''}${s.eligibleEarlierThisWeek?'<span class="status-pill done" title="Was eligible earlier this week; stays eligible for the whole week">Earlier this week</span>':''}${s.removedFromRoster?'<span class="status-pill" style="background:#f59e0b;color:#fff;" title="Taken off the roster this week; kept under this GM until Sunday because a TS was logged this week">Removed from roster</span>':''}${s.eligibleFromSunday?'<span class="status-pill pending" title="Became eligible only on Sunday, when the team is off — not counted this week">Eligible from Sunday — not counted</span>':''}${(!s.eligibleViaW1&&!s.eligibleViaL7d&&!s.eligibleEarlierThisWeek&&!s.eligibleFromSunday&&!(s.zeroGmv&&s.zeroGmv.isZeroGmv))?'<span class="na">not eligible</span>':''}</div></div>
         ${(s.zeroGmv&&s.zeroGmv.isZeroGmv) ? `<div><label>Zero GMV task scheduled</label><div class="mono" style="font-size:12px;">${escapeHtml((s.zeroGmv.scheduledAt||'').replace('T',' ').slice(0,16))}</div></div>` : ''}
+        ${s.priority ? `<div><label>★ BH priority: main problem</label><div>${escapeHtml(prioProblem(s.priority))} <span class="ts-meta">(PNL ${pctOrDash(s.priority.pnl)} on the list)</span></div></div><div><label>★ What takes it to the line</label><div>${escapeHtml(s.priority.target)}</div></div>` : ''}
         <div><label>TS eligibility</label><div>${eligLabel(s)}</div></div>
         <div><label>Last TS (any week)</label><div>${lastTsHtml(s, true)}</div></div>
         <div><label>TS status</label><div>${statusHtml}</div></div>
@@ -1522,7 +1579,7 @@ function wireQueueTab(){
     const cols = [
       {key:"id",label:"Seller ID"}, {key:"name",label:"Seller Name"}, {key:"adAccountId",label:"Meta Ad Account ID",text:true}, {key:"company",label:"Company"},
       {key:"gm",label:"GM"}, {key:"gc",label:"GC"}, {key:"bestSource",label:"Source"},
-      {key:"bucket",label:"Bucket"}, {key:"w1Spend",label:"W1 Spend"}, {key:"w1Pnl",label:"W1 PNL %"},
+      {key:"bucket",label:"Bucket"}, {key:"prioFlag",label:"BH Priority"}, {key:"w1Spend",label:"W1 Spend"}, {key:"w1Pnl",label:"W1 PNL %"},
       {key:"w2Spend",label:"W2 Spend"}, {key:"w2Pnl",label:"W2 PNL %"}, {key:"rtoW1",label:"RTO W1 %"},
       {key:"l7dMetaSpend",label:"L7D Meta Spend"}, {key:"sGmvL7d",label:"S/GMV L7D %"}, {key:"tsEligType",label:"TS Eligibility (auto/manual)"}, {key:"autoTag",label:"Tagged Auto"},
       {key:"tsDone",label:"TS Done"}, {key:"countedInCompliance",label:"Counted In Compliance"}, {key:"tsType",label:"TS Type"},
@@ -2201,7 +2258,7 @@ function tgChartGm(gm){
     const e = tgAvg(p.gmElig[0], p.gms), d = tgAvg(p.gmDone[0], p.gms), pc = tgPct(p.gmDone[0], p.gmElig[0]);
     const tip = `<b>${escapeHtml(trLabel(wk, true))}</b>${wk === live ? " (in progress)" : ""}<br>`
       + `<span class="k" style="background:color-mix(in srgb, var(--tr-c1) 30%, var(--surface))"></span>GM-eligible sellers${all ? " per GM" : ""}: <b>${e}</b>${all ? ` (${p.gmElig[0]} ÷ ${p.gms} GMs)` : ""}<br>`
-      + (all && p.gmElig[1] != null ? `&nbsp;&nbsp;&nbsp;${p.gmElig[2]} manual tag + ${p.gmElig[1]} auto tag in a GM-mandate bucket<br>` : "")
+      + (all && p.gmElig[1] != null ? `&nbsp;&nbsp;&nbsp;${p.gmElig[2]} manual tag + ${p.gmElig[1]} auto tag with a GM mandate<br>` : "")
       + `<span class="k" style="background:var(--tr-c1)"></span>GM TS done${all ? " per GM" : ""}: <b>${d}</b>${all ? ` (${p.gmDone[0]} ÷ ${p.gms})` : ""}<br>`
       + `<span class="k" style="background:var(--tr-c2)"></span>GM TS compliance: <b>${tgFmt(pc)}</b><br>`
       + `All sellers with a TS by ${all ? "GMs" : "the GM"} (any bucket)${all ? " per GM" : ""}: <b>${tgAvg(p.gmLogged, p.gms)}</b>`;
@@ -2470,11 +2527,12 @@ function renderCompliance(){
     <div class="stats">
       <div class="stat-tile"><div class="n mono">${doc.totalEligible}</div><div class="l">Total Eligible</div><div class="cap">${hasSplit ? (totalRow.gmEligible != null ? `${totalRow.autoEligible} auto tag · ${doc.totalManualEligible} manual tag` : `${totalRow.autoEligible} auto · ${totalRow.manualEligible} manual`) : escapeHtml(doc.dateRange||'')}</div></div>
       <div class="stat-tile"><div class="n mono">${overallRate}%</div><div class="l">Total Compliance</div><div class="cap">${doc.totalDone}/${doc.totalEligible} done · ${totalDoneManual} manual TS · ${totalDoneAuto} auto TS</div></div>
-      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.manualRate)}</div><div class="l">${totalRow.gmEligible != null ? 'GM TS Compliance' : 'Manual TS Compliance'}</div><div class="cap">${hasSplit ? (totalRow.gmEligible != null ? `${totalRow.manualDone}/${totalRow.manualEligible} GM-eligible done (${totalRow.manualEligible - totalRow.gmEligAuto} manual tag + ${totalRow.gmEligAuto} auto tag in a GM-mandate bucket)` : `${totalRow.manualDone}/${totalRow.manualEligible} manual-eligible done`) : 'not tracked this week'}</div></div>
+      <div class="stat-tile"><div class="n mono">${tileRate(totalRow.manualRate)}</div><div class="l">${totalRow.gmEligible != null ? 'GM TS Compliance' : 'Manual TS Compliance'}</div><div class="cap">${hasSplit ? (totalRow.gmEligible != null ? `${totalRow.manualDone}/${totalRow.manualEligible} GM-eligible done (${totalRow.manualEligible - totalRow.gmEligAuto} manual tag + ${totalRow.gmEligAuto} auto tag with a GM mandate)` : `${totalRow.manualDone}/${totalRow.manualEligible} manual-eligible done`) : 'not tracked this week'}</div></div>
       <div class="stat-tile"><div class="n mono">${tileRate(totalRow.gmRate)}</div><div class="l">Total Compliance of GM</div><div class="cap">${hasSplit ? `(${totalRow.gmOnManualV} + ${totalRow.manualOnAuto} on ${totalRow.gmEligible != null ? 'other auto-tag' : 'auto-eligible'} + ${totalRow.manualOnNotElig} on not eligible) / ${totalRow.manualEligible}` : 'not tracked this week'}</div></div>
       <div class="stat-tile"><div class="n mono">${tileRate(totalRow.autoRate)}</div><div class="l">${totalRow.gmEligible != null ? 'Auto Tag Compliance' : 'Auto TS Compliance'}</div><div class="cap">${hasSplit ? `${totalRow.autoDone}/${totalRow.autoEligible} ${totalRow.gmEligible != null ? 'auto-tag sellers with a TS' : 'auto TS done'}` : 'not tracked this week'}${totalRow.gmEligible != null ? ` · who logged (eligible): ${totalRow.lgA} auto only · ${totalRow.lgM} GM only · ${totalRow.lgB} both` : ''}</div></div>
       <div class="stat-tile"><div class="n mono">${hasSplit ? totalRow.gmPending : doc.totalEligible-doc.totalDone}</div><div class="l">${hasSplit ? 'GM Pending' : 'Total Pending'}</div><div class="cap">${hasSplit ? `+ ${totalRow.autoEligible-totalRow.autoDone} awaiting auto TS (not on GM)` : ''}</div></div>
     </div>
+    ${renderPriorityCard(state.complianceWeek)}
     <div class="card">
       <h2 class="card-head-row">Compliance by GM — ${escapeHtml(doc.weekLabel)} <button class="btn-download-sm" data-download="compliance-leaderboard" title="Download this table as CSV">⬇ CSV</button> <button class="btn-download-sm" data-download="pending-sellers-week" title="Every GM-pending seller this week (seller id + name, GM, bucket, why pending, last TS) — the rows add up to the Pending TS for GM column">⬇ Pending sellers (CSV)</button></h2>
       <div class="table-scroll"><table class="simple">
@@ -2490,7 +2548,7 @@ function renderCompliance(){
         </tbody>
       </table></div>
       ${hasSplit ? '' : '<div class="ts-meta" style="margin-top:6px;">Auto/manual split wasn\'t tracked for this week yet — only totals are available.</div>'}
-      ${weekSrc(state.complianceWeek) === "19132" ? '<div class="ts-meta" style="margin-top:6px;">TS done follows card 19132 (from W40): auto / manual = the seller\'s auto TS tag that week, whoever logged the TS, and any TS counts — except Zero GMV / Objective / Potential / Breakeven / BH sellers, which are a GM mandate: they need a TS logged by the GM. When such a seller is tagged auto it counts in the auto tag columns (any TS) and also in GM eligible (GM TS needed). Counts are unique sellers: several TS on one seller in a week count once.</div>' : ''}
+      ${weekSrc(state.complianceWeek) === "19132" ? '<div class="ts-meta" style="margin-top:6px;">TS done follows card 19132 (from W40): auto / manual = the seller\'s auto TS tag that week, whoever logged the TS, and any TS counts — except Zero GMV / Objective / Potential / Breakeven / BH sellers, which are a GM mandate: they need a TS logged by the GM${PRIORITY[state.complianceWeek] ? " (this week also every seller on the BH priority list)" : ""}. When such a seller is tagged auto it counts in the auto tag columns (any TS) and also in GM eligible (GM TS needed). Counts are unique sellers: several TS on one seller in a week count once.</div>' : ''}
     </div>
     ${renderTagTrackCard()}
     ${renderTsTrendsCard()}
@@ -2514,6 +2572,41 @@ function renderCompliance(){
   window._complianceRowsForExport = rows;
   window._breakdownRowsForExport = breakdownRows;
   window._breakdownTotalsForExport = breakdownTotals;
+}
+
+// BH priority tracker (2026-12-29): weekly list of sellers the GMs must TS; status rewritten by every refresh, past weeks frozen.
+function renderPriorityCard(wk){
+  const doc = PRIORITY[wk];
+  window._prioRowsForExport = [];
+  if(!doc || !(doc.sellers||[]).length) return "";
+  const kept = doc.sellers.filter(x=> x.group !== "gm" || isKeptGm(x.gm, x.gm));
+  const inGm = kept.filter(x=>x.group==="gm"), other = kept.filter(x=>x.group!=="gm");
+  const st = x=> x.group==="off" ? "Not on roster" : x.group==="not_gm" ? "Not under a GM" : x.gmDone ? "Done" : "Pending";
+  const by = {};
+  inGm.forEach(x=>{ const r = by[x.gm] || (by[x.gm] = {gm:x.gm, n:0, done:0}); r.n++; if(x.gmDone) r.done++; });
+  const gms = Object.values(by).sort((a,b)=> (b.n-b.done) - (a.n-a.done) || a.gm.localeCompare(b.gm));
+  if(state.prGm && !by[state.prGm]) state.prGm = null;
+  const done = inGm.filter(x=>x.gmDone).length;
+  const row = (r, cls, key)=> `<tr class="${cls}${key===state.prGm && key ? " sel" : ""}"${key!==undefined ? ` data-prgm="${escapeHtml(key||"")}" title="Show ${key ? "this GM's" : "all"} sellers below"` : ""}><td>${escapeHtml(r.gm)}</td><td class="mono">${r.n}</td><td class="mono">${r.done}</td><td>${pendCell(r.n-r.done)}</td><td>${rateCell(pctOrNull(r.done, r.n))}</td></tr>`;
+  const rank = {"Pending":0, "Not under a GM":1, "Not on roster":2, "Done":3};
+  const list = kept.filter(x=> (!state.prGm || x.gm===state.prGm) && (state.prStatus==="all" || (state.prStatus==="done" ? st(x)==="Done" : st(x)!=="Done")))
+    .sort((a,b)=> rank[st(a)]-rank[st(b)] || (a.gm||"~").localeCompare(b.gm||"~") || b.pnl-a.pnl);
+  window._prioRowsForExport = list.map(x=>({...x, seller:x.dashName||x.name, status:st(x), problemTxt:prioProblem(x), lastBy: x.by || (x.anyTs ? "Auto TS only" : "")}));
+  const pill = x=> { const v = st(x); return `<span class="status-pill ${v==="Done"?"done":v==="Pending"?"pending":"muted"}">${v}</span>`; };
+  const tsTxt = x=> x.gmDone ? `${escapeHtml(x.by)}<div class="ts-meta">${escapeHtml(x.tsDate||"")}</div>` : x.anyTs ? `<span class="ts-meta">Auto TS only, ${escapeHtml(x.tsDate||"")}</span>` : '<span class="na">No TS this week</span>';
+  return `<div class="card prio-card" id="prioCard">
+    <h2 class="card-head-row">★ BH priority sellers: GM TS compliance <span style="font-weight:400;color:var(--text-faint);font-size:11.5px;">— ${inGm.length} sellers close to the Bucket Health line, GM mandate this week. Click a GM to filter the list</span> <button class="btn-download-sm" data-download="priority" title="Download the list below as CSV">⬇ CSV</button></h2>
+    <div class="table-scroll"><table class="simple">
+      <thead><tr><th>GM</th><th>Priority sellers</th><th>GM TS done</th><th>Pending</th><th>Compliance</th></tr></thead>
+      <tbody>${row({gm:"All GMs (Overall)", n:inGm.length, done}, "total-row", null)}${gms.map(r=>row(r, "", r.gm)).join("")}</tbody>
+    </table></div>
+    <div class="controls" style="margin:14px 0 0;"><div class="seg">${[["all","All"],["pending","Not done"],["done","Done"]].map(([k,l])=>`<button data-prstatus="${k}" class="${state.prStatus===k?"active":""}">${l}</button>`).join("")}</div><span class="ts-meta" style="font-size:11.5px;">${list.length} sellers${state.prGm ? " · " + escapeHtml(state.prGm) : ""}</span>${state.prGm ? '<button class="btn-download" data-prgm="">Show all GMs</button>' : ""}</div>
+    <div class="prio-list"><table class="simple">
+      <thead><tr><th>Seller</th><th>GM / GC</th><th>GM TS</th><th>TS by</th><th>PNL on list</th><th>Main problem</th><th>What takes it to the line</th></tr></thead>
+      <tbody>${list.map(x=>`<tr><td><b>${escapeHtml(x.dashName||x.name)}</b>${x.dashName && x.dashName.toLowerCase()!==x.name.toLowerCase() ? `<div class="ts-meta">${escapeHtml(x.name)}</div>` : ""}<div class="sid mono">${escapeHtml(x.id)}${copyIdBtn(x.id)}</div></td><td>${escapeHtml(x.gm||"—")}<div class="ts-meta">${escapeHtml(x.gc||"")}</div></td><td>${pill(x)}</td><td>${tsTxt(x)}</td><td class="mono">${pctOrDash(x.pnl)}</td><td>${escapeHtml(prioProblem(x))}</td><td>${escapeHtml(x.target)}</td></tr>`).join("") || '<tr><td colspan="7" class="empty-state">No sellers for this filter.</td></tr>'}</tbody>
+    </table></div>
+    <div class="ts-meta" style="margin-top:8px;">Done = a TS logged by the GM any day this week (from Monday). An auto TS alone does not count.${other.length ? ` ${other.length} of the ${kept.length} sellers on the list are not under a GM (off the roster, or with someone who is not a GM) and are left out of the compliance %.` : ""}</div>
+  </div>`;
 }
 
 function renderZeroGmvComplianceCard(doc){
@@ -3277,7 +3370,7 @@ function wireTab(){
 // ---------- data loading (plain JSON files, refreshed by the daily pipeline) ----------
 async function init(){
   try{
-    const [gmSellersMap, complianceMap, rosterMap, trendsMap, tagMap, legacyMap, damageMap, hitsMap] = await Promise.all([
+    const [gmSellersMap, complianceMap, rosterMap, trendsMap, tagMap, legacyMap, damageMap, hitsMap, prioMap] = await Promise.all([
       fetch('data/gm_sellers.json', {cache:"no-store"}).then(r=>r.json()),
       fetch('data/weekly_compliance.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>({})),
       fetch('data/roster_changes.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>({})),
@@ -3286,12 +3379,14 @@ async function init(){
       fetch('data/legacy_15228/weekly_compliance.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
       fetch('data/damage_control.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
       fetch('data/hits.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
+      fetch('data/priority_sellers.json', {cache:"no-store"}).then(r=>r.json()).catch(()=>null),
     ]);
     if(trendsMap) TS_TRENDS = trendsMap;
     if(tagMap) TAG_TRENDS = tagMap;
     if(legacyMap) LEGACY_WEEKS = legacyMap;
     if(damageMap) DAMAGE = damageMap;
     if(hitsMap) HITS = hitsMap;
+    if(prioMap) PRIORITY = prioMap;
     const gmDocs = Object.entries(gmSellersMap).map(([id, data])=>({ id, data: () => data }));
     flattenSnapshot(gmDocs);
     COMPLIANCE_WEEKS = complianceMap;
