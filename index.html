@@ -1120,7 +1120,7 @@ document.getElementById("appRoot").addEventListener("click", e=>{
     } else if(kind === "priority"){
       downloadCsv(`bh_priority_${state.complianceWeek||"week"}${state.prGm ? "_" + state.prGm.replace(/\s+/g,"_") : ""}.csv`, window._prioRowsForExport || [], [
         {key:"id",label:"Seller ID"},{key:"seller",label:"Seller name"},{key:"name",label:"Company (list)"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"status",label:"GM TS status"},
-        {key:"lastBy",label:"TS by"},{key:"tsDate",label:"TS date"},{key:"pnl",label:"PNL on list %"},{key:"spend",label:"Spend on list"},{key:"orders",label:"Orders on list"},{key:"problemTxt",label:"Main problem"},{key:"target",label:"What takes it to the line"},
+        {key:"lastBy",label:"TS by"},{key:"tsDate",label:"TS date"},{key:"w1Pnl",label:"W1 PNL % (dashboard)"},{key:"pnl",label:"PNL on list %"},{key:"spend",label:"Spend on list"},{key:"orders",label:"Orders on list"},{key:"problemTxt",label:"Main problem"},{key:"target",label:"What takes it to the line"},
       ]);
     } else if(kind === "zero-gmv-compliance"){
       const rows = window._zeroGmvRowsForExport || [];
@@ -2602,8 +2602,8 @@ function renderPriorityCard(wk){
     </table></div>
     <div class="controls" style="margin:14px 0 0;"><div class="seg">${[["all","All"],["pending","Not done"],["done","Done"]].map(([k,l])=>`<button data-prstatus="${k}" class="${state.prStatus===k?"active":""}">${l}</button>`).join("")}</div><span class="ts-meta" style="font-size:11.5px;">${list.length} sellers${state.prGm ? " · " + escapeHtml(state.prGm) : ""}</span>${state.prGm ? '<button class="btn-download" data-prgm="">Show all GMs</button>' : ""}</div>
     <div class="prio-list"><table class="simple">
-      <thead><tr><th>Seller</th><th>GM / GC</th><th>GM TS</th><th>TS by</th><th>PNL on list</th><th>Main problem</th><th>What takes it to the line</th></tr></thead>
-      <tbody>${list.map(x=>`<tr><td><b>${escapeHtml(x.dashName||x.name)}</b>${x.dashName && x.dashName.toLowerCase()!==x.name.toLowerCase() ? `<div class="ts-meta">${escapeHtml(x.name)}</div>` : ""}<div class="sid mono">${escapeHtml(x.id)}${copyIdBtn(x.id)}</div></td><td>${escapeHtml(x.gm||"—")}<div class="ts-meta">${escapeHtml(x.gc||"")}</div></td><td>${pill(x)}</td><td>${tsTxt(x)}</td><td class="mono">${pctOrDash(x.pnl)}</td><td>${escapeHtml(prioProblem(x))}</td><td>${escapeHtml(x.target)}</td></tr>`).join("") || '<tr><td colspan="7" class="empty-state">No sellers for this filter.</td></tr>'}</tbody>
+      <thead><tr><th>Seller</th><th>GM / GC</th><th>GM TS</th><th>TS by</th><th>W1 PNL (dashboard)</th><th>PNL on list</th><th>Main problem</th><th>What takes it to the line</th></tr></thead>
+      <tbody>${list.map(x=>`<tr><td><b>${escapeHtml(x.dashName||x.name)}</b>${x.dashName && x.dashName.toLowerCase()!==x.name.toLowerCase() ? `<div class="ts-meta">${escapeHtml(x.name)}</div>` : ""}<div class="sid mono">${escapeHtml(x.id)}${copyIdBtn(x.id)}</div></td><td>${escapeHtml(x.gm||"—")}<div class="ts-meta">${escapeHtml(x.gc||"")}</div></td><td>${pill(x)}</td><td>${tsTxt(x)}</td><td class="mono">${x.w1Pnl ? pctOrDash(x.w1Pnl) : "—"}</td><td class="mono">${pctOrDash(x.pnl)}</td><td>${escapeHtml(prioProblem(x))}</td><td>${escapeHtml(x.target)}</td></tr>`).join("") || '<tr><td colspan="8" class="empty-state">No sellers for this filter.</td></tr>'}</tbody>
     </table></div>
     <div class="ts-meta" style="margin-top:8px;">Done = a TS logged by the GM any day this week (from Monday). An auto TS alone does not count.${other.length ? ` ${other.length} of the ${kept.length} sellers on the list are not under a GM (off the roster, or with someone who is not a GM) and are left out of the compliance %.` : ""}</div>
   </div>`;
