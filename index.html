@@ -91,6 +91,7 @@
   .tabs button.active{ color:var(--accent); border-bottom-color:var(--accent); }
 
   .stats{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+  .hit-criteria{ padding:11px 14px; margin-bottom:12px; font-size:13px; line-height:1.7; }
   .stat-tile{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 15px; box-shadow:var(--shadow); }
   .stat-tile .n{ font-family:"IBM Plex Mono",monospace; font-size:23px; font-weight:600; letter-spacing:-.02em; }
   .stat-tile .l{ font-size:11px; color:var(--text-muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
@@ -524,7 +525,7 @@
     <button class="theme-btn" id="dcBtn" title="Damage control (auto TS tagged accounts)" aria-label="Damage control">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 8v5M12 16.5v.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
-    <button class="theme-btn" id="hitsBtn" title="Current hits (objective / subjective / missed)" aria-label="Current hits">
+    <button class="theme-btn" id="hitsBtn" title="Current hits (objective / missed)" aria-label="Current hits">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
     </button>
     <button class="theme-btn" id="cogsBtn" title="COGS suggestion" aria-label="COGS suggestion">
@@ -2866,14 +2867,36 @@ function wireMovementTab(){
 const COGS_TARGET_META = {
   objective: {label:"Can become objective hit", order:1},
   missed: {label:"Can become missed hit", order:2},
-  subjective: {label:"Can become subjective hit", order:3},
 };
-const COGS_RULE_TEXT = {
-  "1": "W1 & W2 spend ≥₹3k, PNL ≥−15% → both weeks to 5%",
-  "2": "W1 in loss; W2 & W3 spend ≥₹3k, PNL ≥−15% → W2 & W3 to 5%",
-  "3a": "W1 & W3 spend ≥₹3k, PNL ≥−15%, W2 spend <₹1k → W1 & W3 to 5%",
-  "3b": "W1 spend ≥₹3k, W2 spend ≥₹2.5k, PNL ≥−15% → W1 to 5%, W2 to 3%",
-};
+// HIT criteria come from the refresh (hitMins: minimum weekly spend EX TAX per rule; it changes by week, see hit_mins in
+// refresh.py). No subjective hits since W53 (28 Dec 2026).
+function hitMins(){
+  const wk = Object.keys(COMPLIANCE_WEEKS).sort().pop();
+  return (wk && COMPLIANCE_WEEKS[wk].hitMins) || {};
+}
+const rs = v=> "₹" + Math.round(v).toLocaleString("en-IN");
+function hitSpendText(rule){  // "W1 spend ≥₹6,000 & W2 spend ≥₹3,500"
+  const m = hitMins()[rule] || [];
+  if(m.length===2 && m[0].min===m[1].min) return `W${m[0].w} & W${m[1].w} spend ≥${rs(m[0].min)} each`;
+  return m.map(x=>`W${x.w} spend ≥${rs(x.min)}`).join(", ");
+}
+function cogsRuleText(rule){
+  return rule==="1" ? `${hitSpendText("1")} (ex tax), PNL ≥−15% → both weeks to 5%`
+       : rule==="2" ? `W1 in loss; ${hitSpendText("2")} (ex tax), PNL ≥−15% → W2 & W3 to 5%` : "";
+}
+function hitRuleText(rule){
+  return rule==="1" ? `${hitSpendText("1")} (ex tax) and PNL ≥5% in both`
+       : rule==="2" ? `W1 PNL below 0; ${hitSpendText("2")} (ex tax) and PNL ≥5% in both`
+       : "Subjective hit (not used since W53)";
+}
+function hitCriteriaHtml(){
+  const wk = Object.keys(COMPLIANCE_WEEKS).sort().pop(), m = hitMins();
+  if(!m["1"]) return "";
+  const one = r=> m[r].map(x=>`W${x.w} ≥ <b class="mono">${rs(x.min)}</b> <span class="ts-meta">(${rs(x.min*1.18)} incl. tax)</span>`).join(" · ");
+  return `<div class="card hit-criteria"><b>HIT criteria · ${escapeHtml((wk||"").slice(5))}</b> <span class="ts-meta">minimum weekly spend, excluding tax</span>
+    <div><b>Objective hit</b> — ${one("1")}</div><div><b>Missed hit</b> — W1 in loss · ${one("2")}</div>
+    <div class="ts-meta">PNL ≥5% in both of those weeks. No subjective hits.${wk==="2026-W53" ? " From next week the minimum is ₹6,000 in both weeks." : ""}</div></div>`;
+}
 function cogsWeeks(){
   const wk = Object.keys(COMPLIANCE_WEEKS).sort().pop();
   return (wk && COMPLIANCE_WEEKS[wk].cogsWeeks) || [];
@@ -2883,7 +2906,7 @@ function cogsWeekLabel(i){
   return w ? `W${i} · ${fmtDateLabel(w.from)}–${fmtDateLabel(w.to)}` : `W${i}`;
 }
 function cogsWeekData(s, i){
-  const spend = i===1 ? s.w1Spend : i===2 ? s.w2Spend : s.w3Spend;
+  const spend = s.cogs.spendEx ? s.cogs.spendEx[i-1] : s[`w${i}Spend`];  // ex tax, like the criteria
   const pnl = i===1 ? s.w1Pnl : i===2 ? s.w2Pnl : s.w3Pnl;
   const plan = (s.cogs.weeks||[]).find(x=>x.w===i) || null;
   return {spend, pnl, plan};
@@ -2895,10 +2918,11 @@ function cogsTemplate(){
     <details class="caveat">
       <summary><b>How this works</b> <span class="ts-meta">— click to open</span></summary>
       <div class="caveat-body">Sellers whose COGS can be reduced so the account reaches the target PNL for the week. <b>COGS cut needed (₹ per order)</b> = AOV of that week × (target − PNL%) ÷ 100 — e.g. AOV ₹1,000 at −4% PNL needs ₹1,000 × (5 − (−4))% = ₹90 per order to reach 5%.
-      Each seller is checked in this order and placed in the first rule that fits: <b>Objective hit</b> — ${COGS_RULE_TEXT["1"]}. <b>Missed hit</b> — ${COGS_RULE_TEXT["2"]}. <b>Subjective hit</b> — ${COGS_RULE_TEXT["3a"]}; or ${COGS_RULE_TEXT["3b"]}.
-      Order: every seller is first checked for an <b>Objective hit</b>, then a <b>Missed hit</b>, then a <b>Subjective hit</b> (all targets met); only a seller that is none of these gets a COGS target here. "Already … per 1880" = 1880's own numbers already make it a hit. Spend and PNL are from the best-P&L source (Metabase 11011); a PNL of exactly 0% means the source has no P&L for that week and doesn't qualify.
+      Each seller is checked in this order and placed in the first rule that fits: <b>Objective hit</b> — ${cogsRuleText("1")}. <b>Missed hit</b> — ${cogsRuleText("2")}. Subjective hits stopped from W53.
+      Order: every seller is first checked for an <b>Objective hit</b>, then a <b>Missed hit</b> (all targets met); only a seller that is neither gets a COGS target here. "Already … per 1880" = 1880's own numbers already make it a hit. Spend and PNL are from the best-P&L source (Metabase 11011); spend here is shown <b>excluding tax</b> (GST-inclusive sources ÷ 1.18), so it can differ from the spend on the main dashboard; a PNL of exactly 0% means the source has no P&L for that week and doesn't qualify.
       AOV comes from the same source: GC View 3 (1880), Facebook (7643), Google (7644); for new_pnl (the 523 Meta P&L) it's taken from 7643, which matches the 523 card's AOV. "—" means the source has no delivered orders that week, so no AOV. Only sellers currently on the roster are shown.</div>
     </details>
+    ${hitCriteriaHtml()}
     <div class="controls">
       <select class="field" id="cogsGmSel"><option value="">All GMs</option>${GM_LIST.map(g=>`<option value="${escapeHtml(g)}" ${state.cogsGm===g?'selected':''}>${escapeHtml(g)}</option>`).join("")}</select>
       <div class="seg" id="cogsTargetSeg"></div>
@@ -2925,8 +2949,9 @@ function renderCogsTable(){
   }
   let rows = state.cogsTarget==="all" ? base : base.filter(s=>s.cogs.target===state.cogsTarget);
   const acc = (s,f)=>{
-    if(f==="target") return COGS_TARGET_META[s.cogs.target].order * 10 + (s.cogs.rule==="3b" ? 1 : 0);
+    if(f==="target") return COGS_TARGET_META[s.cogs.target].order * 10;
     if(f==="cut1"||f==="cut2"||f==="cut3") return cogsCutFor(s, +f.slice(3));
+    if(/^w[123]Spend$/.test(f)) return cogsWeekData(s, +f[1]).spend;
     if(f==="w3Pnl") return s.w3Pnl;
     return s[f];
   };
@@ -2936,10 +2961,10 @@ function renderCogsTable(){
     {key:"id",label:"Seller ID"},{key:"name",label:"Seller Name"},{key:"company",label:"Company"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"bestSource",label:"Source"},
     {key:"target",label:"Target"},{key:"rule",label:"Rule"},{key:"hit1880",label:"Already a hit per 1880"},
   ];
-  [1,2,3].forEach(i=>{ exportCols.push({key:`s${i}`,label:`W${i} Spend`},{key:`p${i}`,label:`W${i} PNL %`},{key:`a${i}`,label:`W${i} AOV`},{key:`t${i}`,label:`W${i} Target PNL %`},{key:`c${i}`,label:`W${i} COGS cut per order (₹)`}); });
+  [1,2,3].forEach(i=>{ exportCols.push({key:`s${i}`,label:`W${i} Spend ex tax`},{key:`p${i}`,label:`W${i} PNL %`},{key:`a${i}`,label:`W${i} AOV`},{key:`t${i}`,label:`W${i} Target PNL %`},{key:`c${i}`,label:`W${i} COGS cut per order (₹)`}); });
   window._cogsColsForExport = exportCols;
   window._cogsRowsForExport = rows.map(s=>{
-    const r = {id:s.id, name:s.name, company:s.company||"", gm:s.gm, gc:s.gc||"", bestSource:s.bestSource, target:COGS_TARGET_META[s.cogs.target].label, rule:COGS_RULE_TEXT[s.cogs.rule], hit1880:s.cogs.hit1880 ? HIT_META[s.cogs.hit1880].label : ""};
+    const r = {id:s.id, name:s.name, company:s.company||"", gm:s.gm, gc:s.gc||"", bestSource:s.bestSource, target:COGS_TARGET_META[s.cogs.target].label, rule:cogsRuleText(s.cogs.rule), hit1880:s.cogs.hit1880 ? HIT_META[s.cogs.hit1880].label : ""};
     [1,2,3].forEach(i=>{ const d = cogsWeekData(s,i);
       r[`s${i}`] = d.spend!=null ? Math.round(d.spend) : ""; r[`p${i}`] = d.pnl!=null ? d.pnl : "";
       r[`a${i}`] = d.plan && d.plan.aov!=null ? d.plan.aov : ""; r[`t${i}`] = d.plan ? d.plan.tgt : "";
@@ -2953,7 +2978,7 @@ function renderCogsTable(){
     <thead>
       <tr><th colspan="5" class="grp-blank"></th>${[1,2,3].map(i=>`<th class="daycol wk-grp" colspan="4">${escapeHtml(cogsWeekLabel(i))}</th>`).join("")}</tr>
       <tr>${th("name","Seller")}${th("gm","GM")}${th("gc","GC")}${th("bestSource","Source")}${th("target","Target")}
-        ${[1,2,3].map(i=>`${th(`w${i}Spend`,"Spend","daycol wk-grp")}${th(`w${i}Pnl`,"PNL","daycol")}<th class="daycol">AOV</th>${th(`cut${i}`,"COGS cut / order","daycol")}`).join("")}</tr>
+        ${[1,2,3].map(i=>`${th(`w${i}Spend`,"Spend<div class=\"ts-meta\">ex tax</div>","daycol wk-grp")}${th(`w${i}Pnl`,"PNL","daycol")}<th class="daycol">AOV</th>${th(`cut${i}`,"COGS cut / order","daycol")}`).join("")}</tr>
     </thead>
     <tbody>
       ${rows.map(s=>{
@@ -2963,11 +2988,11 @@ function renderCogsTable(){
           <td>${escapeHtml(s.gm)}</td>
           <td>${s.gc ? escapeHtml(s.gc) : '<span class="na">—</span>'}</td>
           <td><span class="src-tag">${escapeHtml(s.bestSource)}</span></td>
-          <td title="${escapeHtml(COGS_RULE_TEXT[s.cogs.rule])}"><span class="cogs-target">${tm.label}</span><div class="ts-meta">Rule ${escapeHtml(s.cogs.rule)}</div>${s.cogs.hit1880 ? `<div class="clr-yellow" title="On 1880's own PNL + spend this seller is already a hit (see Current hits)">Already ${escapeHtml(HIT_META[s.cogs.hit1880].label.toLowerCase())} per 1880</div>` : ""}</td>
+          <td title="${escapeHtml(cogsRuleText(s.cogs.rule))}"><span class="cogs-target">${tm.label}</span><div class="ts-meta">Rule ${escapeHtml(s.cogs.rule)}</div>${s.cogs.hit1880 ? `<div class="clr-yellow" title="On 1880's own PNL + spend this seller is already a hit (see Current hits)">Already ${escapeHtml(HIT_META[s.cogs.hit1880].label.toLowerCase())} per 1880</div>` : ""}</td>
           ${[1,2,3].map(i=>{
             const d = cogsWeekData(s,i);
             const dim = d.plan ? "" : " cogs-off";
-            const pnl = d.pnl!=null && d.pnl!==0 ? `<span class="${pnlColorClass(d.pnl, d.spend)}">${d.pnl.toFixed(1)}%</span>` : '<span class="na">—</span>';
+            const pnl = d.pnl!=null && d.pnl!==0 ? `<span class="${pnlColorClass(d.pnl, d.spend*1.18)}">${d.pnl.toFixed(1)}%</span>` : '<span class="na">—</span>';
             let aov = '<span class="na">·</span>', cut = '<span class="na">·</span>';
             if(d.plan){
               aov = d.plan.aov!=null ? `<span class="mono">${fmtMoney(d.plan.aov)}</span>` : '<span class="na" title="No delivered orders in the source that week">—</span>';
@@ -3002,25 +3027,19 @@ function wireCogsTab(){
 
 // ================= CURRENT HITS (header icon, not in the tab bar) =================
 // Built by the refresh (data/hits.json): roster sellers that are ALREADY an objective / missed / subjective hit with
-// today's PNL - checked on two sources side by side: the dashboard PNL (11011 best source) and 1880 (GC View 3).
+// today's PNL (subjective hits stopped from W53) - checked on two sources side by side: the dashboard PNL (11011 best source) and 1880 (GC View 3).
 // A seller is a hit if ANY rule's conditions and every target hold. New / dropped = vs the latest earlier day's snapshot.
 const HIT_META = {
   objective: {label:"Objective hit", order:1},
   missed: {label:"Missed hit", order:2},
   subjective: {label:"Subjective hit", order:3},
 };
-const HIT_RULE_TEXT = {
-  "1": "W1 & W2 spend ≥₹3k and PNL ≥5% in both",
-  "2": "W1 PNL below 0; W2 & W3 spend ≥₹3k and PNL ≥5% in both",
-  "3a": "W1 & W3 spend ≥₹3k and PNL ≥5% in both; W2 spend <₹1k",
-  "3b": "W1 spend ≥₹3k and PNL ≥5%; W2 spend ≥₹2.5k and PNL ≥3%",
-};
 const HIT_SRC = { either:"Either source", dash:"Dashboard PNL", "1880":"1880", both:"Both agree", differ:"Sources disagree" };
 function hitWeekLabel(i){
   const w = ((HITS && HITS.weeks) || []).find(x=>x.w===i);
   return w ? `W${i} · ${fmtDateLabel(w.from)}–${fmtDateLabel(w.to)}` : `W${i}`;
 }
-function hitPnlHtml(p, sp){ return p!=null && p!==0 ? `<span class="${pnlColorClass(p, sp)}">${p.toFixed(1)}%</span>` : '<span class="na">—</span>'; }
+function hitPnlHtml(p, sp){ return p!=null && p!==0 ? `<span class="${pnlColorClass(p, sp==null ? sp : sp*1.18)}">${p.toFixed(1)}%</span>` : '<span class="na">—</span>'; }
 function hitSrcOk(x, src){
   if(src==="dash") return !!x.type;
   if(src==="1880") return !!x.hit1880;
@@ -3037,7 +3056,7 @@ function hitTypesFor(x, src){
 function hitCellHtml(t, rule, change, since, has){
   if(has===false) return '<span class="na" title="No 1880 rows for this seller in W1–W3">no 1880 data</span>';
   if(!t) return '<span class="na">Not a hit</span>';
-  return `<span class="cogs-target" title="${escapeHtml(HIT_RULE_TEXT[rule]||"")}">${HIT_META[t].label}</span>${change==="new" ? ' <span class="clr-green" title="Not this hit at the previous day\'s last refresh">NEW</span>' : ""}
+  return `<span class="cogs-target" title="${escapeHtml(hitRuleText(rule))}">${HIT_META[t].label}</span>${change==="new" ? ' <span class="clr-green" title="Not this hit at the previous day\'s last refresh">NEW</span>' : ""}
     <div class="ts-meta">Rule ${escapeHtml(rule)}${since ? " · since " + escapeHtml(fmtDateLabel(since)) : ""}</div>`;
 }
 function hitsTemplate(){
@@ -3049,21 +3068,24 @@ function hitsTemplate(){
   const cn = (k,t)=> cur.filter(x=> k==="dash" ? (x.type===t && x.change==="new") : (x.hit1880===t && x.change1880==="new")).length;
   const cd = (k,t)=> dr.filter(x=>x.src===k && x.type===t).length;
   const both = t=> cur.filter(x=>x.type===t && x.hit1880===t).length;
+  const can = t=> SELLERS.filter(s=> s.cogs && !s.removedFromRoster && s.cogs.target===t).length;
   const tile = t=>`<div class="stat-tile"><div class="l">${HIT_META[t].label}s now</div>
     <div class="n mono">${c("dash",t)} <span class="ts-meta">dashboard</span> · ${c("1880",t)} <span class="ts-meta">1880</span></div>
-    <div class="cap">${both(t)} on both${prev ? ` · vs ${prev}: dashboard +${cn("dash",t)} / −${cd("dash",t)}, 1880 +${cn("1880",t)} / −${cd("1880",t)}` : ""}</div></div>`;
+    <div class="cap">${both(t)} on both${prev ? ` · vs ${prev}: dashboard +${cn("dash",t)} / −${cd("dash",t)}, 1880 +${cn("1880",t)} / −${cd("1880",t)}` : ""}</div>
+    <div class="cap"><b class="mono">${can(t)}</b> more can become one with a COGS cut</div></div>`;
   return `
     <div class="controls owner-bar"><button class="btn-download" id="hitsBackBtn">← Back to dashboard</button><b>Current hits</b><span class="ts-meta">as per today's PNL · ${escapeHtml(fmtDateLabel(HITS.date))} · opened from the header icon</span></div>
     <details class="caveat">
       <summary><b>How this works</b> <span class="ts-meta">— click to open</span></summary>
       <div class="caveat-body">Sellers on the roster that are <b>already</b> a hit with today's PNL (not ones that <i>can become</i> a hit — those are in the COGS suggestion view).
-      A seller is a hit if every condition and target of a rule holds: <b>Objective hit</b> — ${HIT_RULE_TEXT["1"]}. <b>Missed hit</b> — ${HIT_RULE_TEXT["2"]}. <b>Subjective hit</b> — ${HIT_RULE_TEXT["3a"]}; or ${HIT_RULE_TEXT["3b"]}.
+      A seller is a hit if every condition and target of a rule holds: <b>Objective hit</b> — ${hitRuleText("1")}. <b>Missed hit</b> — ${hitRuleText("2")}. Subjective hits stopped from W53.
       A week's PNL must also be ≥−15% and not exactly 0% (0% = no P&L in that source).
-      Each seller is checked on <b>two sources</b>: the <b>dashboard PNL</b> (best-P&L source from Metabase 11011 — mostly new_pnl / 7643; the buckets use this) and <b>1880</b> (GC View 3), each with its own PNL and spend (spend incl. GST in both). They often disagree — use the source filter to see either, both, or only the disagreements.
+      Each seller is checked on <b>two sources</b>: the <b>dashboard PNL</b> (best-P&L source from Metabase 11011 — mostly new_pnl / 7643; the buckets use this) and <b>1880</b> (GC View 3), each with its own PNL and spend (spend is shown <b>excluding tax</b> in both). They often disagree — use the source filter to see either, both, or only the disagreements.
       <b>New</b> / <b>dropped</b> compare with the last refresh of ${prev ? escapeHtml(prev) : "the previous day"}. <b>Since</b> = first day of the unbroken run of daily snapshots with that hit (snapshots start Wed 23 Dec 2026).
-      Weeks are Monday–Sunday; on Mondays W1–W3 move on a week, so Monday's new / dropped partly reflect the new weeks.</div>
+      Weeks are Monday–Sunday; on Mondays W1–W3 move on a week, so Monday's new / dropped partly reflect the new weeks. The snapshots of 28 and 29 Dec were re-judged on the W53 criteria; earlier days use the old ₹3k rules. The <b>Objective Hit</b> bucket on the main dashboard still uses W1 & W2 spend ≥₹3k.</div>
     </details>
-    <div class="stats">${tile("objective")}${tile("missed")}${tile("subjective")}</div>
+    ${hitCriteriaHtml()}
+    <div class="stats">${tile("objective")}${tile("missed")}</div>
     <div class="controls">
       <select class="field" id="hitsGmSel"><option value="">All GMs</option>${GM_LIST.map(g=>`<option value="${escapeHtml(g)}" ${state.hitsGm===g?'selected':''}>${escapeHtml(g)}</option>`).join("")}</select>
       <select class="field" id="hitsSrcSel" title="Which source's hits to list">${Object.entries(HIT_SRC).map(([k,l])=>`<option value="${k}" ${state.hitsSrc===k?'selected':''}>Hit by: ${l}</option>`).join("")}</select>
@@ -3084,7 +3106,7 @@ function renderHitsTable(){
   const isNew = x=> (src!=="1880" && x.type && x.change==="new") || (src!=="dash" && x.hit1880 && x.change1880==="new");
   const seg = document.getElementById("hitsTypeSeg");
   if(seg){
-    seg.innerHTML = [["all","All",base.length], ["new","New today",base.filter(isNew).length], ...Object.entries(HIT_META).map(([k,m])=>[k,m.label,base.filter(x=>hitTypesFor(x,src).includes(k)).length])]
+    seg.innerHTML = [["all","All",base.length], ["new","New today",base.filter(isNew).length], ...Object.entries(HIT_META).filter(([k])=>k!=="subjective").map(([k,m])=>[k,m.label,base.filter(x=>hitTypesFor(x,src).includes(k)).length])]
       .map(([v,l,cn])=>`<button data-v="${v}" class="${state.hitsType===v?'active':''}">${l} (${cn})</button>`).join("");
   }
   let rows = state.hitsType==="all" ? base : state.hitsType==="new" ? base.filter(isNew) : base.filter(x=>hitTypesFor(x,src).includes(state.hitsType));
@@ -3099,7 +3121,7 @@ function renderHitsTable(){
   const lbl = (t,r)=> t ? `${HIT_META[t].label} (rule ${r})` : "Not a hit";
   window._hitsColsForExport = [{key:"id",label:"Seller ID"},{key:"name",label:"Seller Name"},{key:"gm",label:"GM"},{key:"gc",label:"GC"},{key:"src",label:"Dashboard PNL source"},
     {key:"hd",label:"Hit · dashboard PNL"},{key:"cd",label:`Dashboard change vs ${HITS.prevDate||"previous day"}`},{key:"h8",label:"Hit · 1880"},{key:"c8",label:`1880 change vs ${HITS.prevDate||"previous day"}`},
-    ...[1,2,3].flatMap(i=>[{key:`s${i}`,label:`W${i} Spend (dashboard)`},{key:`p${i}`,label:`W${i} PNL % (dashboard)`},{key:`t${i}`,label:`W${i} Spend (1880)`},{key:`q${i}`,label:`W${i} PNL % (1880)`}])];
+    ...[1,2,3].flatMap(i=>[{key:`s${i}`,label:`W${i} Spend ex tax (dashboard)`},{key:`p${i}`,label:`W${i} PNL % (dashboard)`},{key:`t${i}`,label:`W${i} Spend ex tax (1880)`},{key:`q${i}`,label:`W${i} PNL % (1880)`}])];
   window._hitsRowsForExport = rows.map(x=>{
     const r = {id:x.id, name:x.name, gm:x.gm, gc:x.gc||"", src:x.src, hd:lbl(x.type,x.rule), cd:x.change||"", h8:x.has1880 ? lbl(x.hit1880,x.rule1880) : "no 1880 data", c8:x.change1880||""};
     [1,2,3].forEach(i=>{ r[`s${i}`] = x.spend[i-1]!=null ? Math.round(x.spend[i-1]) : ""; r[`p${i}`] = x.pnl[i-1]!=null ? x.pnl[i-1] : "";
@@ -3111,7 +3133,7 @@ function renderHitsTable(){
     <thead>
       <tr><th colspan="5" class="grp-blank"></th>${[1,2,3].map(i=>`<th class="daycol wk-grp" colspan="3">${escapeHtml(hitWeekLabel(i))}</th>`).join("")}</tr>
       <tr>${th("name","Seller")}${th("gm","GM")}${th("gc","GC")}${th("tdash","Hit · dashboard PNL")}${th("t1880","Hit · 1880")}
-        ${[1,2,3].map(i=>`${th(`s${i}`,"Spend","daycol wk-grp")}${th(`p${i}`,"PNL<div class=\"ts-meta\">dashboard</div>","daycol")}${th(`q${i}`,"PNL<div class=\"ts-meta\">1880</div>","daycol")}`).join("")}</tr>
+        ${[1,2,3].map(i=>`${th(`s${i}`,"Spend<div class=\"ts-meta\">ex tax</div>","daycol wk-grp")}${th(`p${i}`,"PNL<div class=\"ts-meta\">dashboard</div>","daycol")}${th(`q${i}`,"PNL<div class=\"ts-meta\">1880</div>","daycol")}`).join("")}</tr>
     </thead>
     <tbody>${rows.map(x=>`<tr>
       <td>${escapeHtml(x.name)}<div class="sid">${escapeHtml(x.id)}${copyIdBtn(x.id)}</div></td>
