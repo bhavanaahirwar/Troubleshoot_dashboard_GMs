@@ -10,84 +10,89 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0}
-:root{--bg:#f4f6fb;--surface:#fff;--surface-2:#eef1f8;--border:#dfe4ef;--text:#151a2d;--muted:#5f6880;--accent:#4764cd;--accent-soft:#edf1fd;
---good:#2a78d6;--bad:#d03b3b;--good-soft:#e3eefb;--bad-soft:#fbe6e6;--warn-fg:#92400e;--warn-bg:#fef3c7;--grid:#e6eaf3;--ideal:#5f6880;color-scheme:light}
-body{background:var(--bg);color:var(--text);font:13px/1.45 "Public Sans",system-ui,sans-serif}
-h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.25}
-h2{font-size:16px} h3{font-size:13.5px}
-header{background:var(--surface);color:var(--text);border-bottom:1px solid var(--border);padding:14px 0}
-.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
-header .wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-header h1{font-size:18px} header .m{color:var(--muted);font-size:11.5px}
-header a{color:var(--accent)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-top:16px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid2>.card{min-width:0}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.muted{color:var(--muted)} .sm{font-size:11.5px}
-.big{font:600 28px/1.1 Outfit,system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}html,body{margin:0;padding:0}
+:root{--bg:#f4f6fb;--surface:#fff;--soft:#eef1f8;--border:#dfe4ef;--text:#151a2d;--muted:#5a637b;--accent:#4764cd;--good:#2a78d6;--bad:#d03b3b;--good-soft:#e3eefb;--bad-soft:#fbe6e6;--grid:#e6eaf3;--ideal:#5f6880;color-scheme:light}
+body{background:var(--bg);color:var(--text);font:14px/1.5 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;margin:0;line-height:1.25}h1{font-size:19px}h2{font-size:19px}h3{font-size:15px;margin-top:20px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}header{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 0}header .wrap{display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}a{color:var(--accent)}
+.muted{color:var(--muted)}.sm{font-size:12.5px}
+.ctl{padding:14px 0 4px}.bar{display:flex;gap:10px 12px;flex-wrap:wrap;align-items:end}
+label.f,.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}.f>span.in{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+select,input,button{font:inherit;font-size:13px;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px}select{max-width:230px}button{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.jump{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border)}.jump .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding-top:10px;padding-bottom:10px;font-size:13px}.jump b{white-space:nowrap}.jump a{white-space:nowrap;text-decoration:none;color:var(--muted)}.jump a:hover{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-top:18px}.card>p{max-width:92ch;margin:6px 0 0}
+.ans{display:grid;grid-template-columns:auto 1fr;gap:18px 44px;align-items:start;margin-top:14px}.nums{display:flex;gap:26px;flex-wrap:wrap}.nums div{min-width:96px}.nums b{display:block;font:600 21px/1.3 Outfit,system-ui}.nums .big b{font-size:42px;line-height:1.1}
+.head{font:600 24px/1.3 Outfit,system-ui;margin:2px 0 0;max-width:46ch}.pts{margin:0;padding-left:20px;max-width:78ch}.pts li{margin:7px 0}
+@media(max-width:480px){.wrap{padding:0 12px}.card{padding:16px 14px}.f>span.in input{width:128px;padding:7px 6px}.nums{gap:18px}.road{grid-template-columns:1fr;gap:4px}}@media(max-width:860px){.ans{grid-template-columns:1fr}}
 .up{color:var(--good);font-weight:600}.dn{color:var(--bad);font-weight:600}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
-.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--border)}
-label.f{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:3px}
-select,input,button{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;max-width:290px}
-button{cursor:pointer}button:hover{border-color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.seg button{border:0;border-radius:0;background:var(--surface)}.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
-nav.tabs{display:flex;gap:4px;margin-top:16px;border-bottom:1px solid var(--border);overflow-x:auto}
-nav.tabs button{border:0;background:none;border-radius:0;padding:10px 14px;border-bottom:3px solid transparent;white-space:nowrap;color:var(--muted)}
-nav.tabs button[aria-selected=true]{color:var(--text);border-color:var(--accent);font-weight:600}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th{font-weight:600;color:var(--muted);text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);white-space:nowrap;font-size:11.5px}
-td{padding:7px 9px;border-bottom:1px solid var(--border);vertical-align:top}
-.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.click{cursor:pointer}tr.click:hover td{background:var(--surface-2)}
-tr.l3 td:first-child{padding-left:30px}tr.l3 td{color:var(--muted)}tr.l3 td .up,tr.l3 td .dn{font-weight:500}
-.sid{font:11px ui-monospace,Menlo,monospace;color:var(--muted);user-select:all}
-.pill{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:600;white-space:nowrap}
-.pill.g{background:var(--good-soft);color:var(--good)}.pill.b{background:var(--bad-soft);color:var(--bad)}.pill.n{background:var(--surface-2);color:var(--muted)}
-.note{background:var(--warn-bg);color:var(--warn-fg);border-radius:8px;padding:9px 12px;margin-top:12px;font-size:12px}
-.say{font-size:13px;margin:8px 0 0;max-width:95ch}.say li{margin:5px 0}
-.hbar{position:relative;height:16px;min-width:150px}
-.grid2 .hbar{min-width:70px}
-.hbar i{position:absolute;top:2px;height:12px;border-radius:3px}.hbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);opacity:.5}
-.strip{display:inline-flex;gap:1px;vertical-align:middle}.strip i{width:4px;height:14px;border-radius:1px;background:var(--surface-2)}.strip i.H{background:var(--good)}.strip i.U{background:var(--bad)}
-.detail{background:var(--surface-2);border-radius:10px;padding:14px}
-.detail ol{margin:6px 0 0;padding-left:20px}.detail li{margin:4px 0}
-svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:10px "Public Sans",system-ui,sans-serif;fill:var(--muted)}svg text.v{fill:var(--text);font-weight:600}
-#tip{position:fixed;pointer-events:none;background:var(--text);color:var(--bg);border-radius:8px;padding:7px 10px;font-size:11.5px;display:none;z-index:20;max-width:270px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:5px;background:var(--good)}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid3>*{min-width:0}@media(max-width:900px){.grid3{grid-template-columns:1fr}}.mt{margin-top:8px}.pill.b{background:#fdecea;color:#a3271b}.strap{display:flex;gap:12px 34px;flex-wrap:wrap;align-items:flex-end}.strap b{font:600 15px Outfit,system-ui}.strap>div>span{display:block}.strap b.big2{font-size:24px}
-.kpis{display:flex;gap:12px 20px;flex-wrap:wrap;margin-top:10px}.kpis b{display:block;font:600 15px Outfit,system-ui}
-footer{padding:26px 0 50px}
-details summary{cursor:pointer;font-weight:600}
-.rca h3{margin:14px 0 2px}.rca .more{border-top:1px solid var(--border)}.rca .more summary{padding:8px 0}.rca .more>div{padding:0 0 12px}.rca h4{font:600 12.5px Outfit,system-ui;margin:16px 0 4px}.rca p{margin:6px 0;max-width:100ch}.rca ul,.rca ol{margin:4px 0;padding-left:22px;max-width:100ch}.rca li{margin:4px 0}.rca .scroll{margin-top:8px}.rca .head{font:600 21px/1.25 Outfit,system-ui;margin:2px 0 4px}.rca .lead{max-width:none;font-size:13.5px;margin:0 0 14px}.three{display:grid;grid-template-columns:1.15fr 1.15fr .9fr;gap:14px 30px;margin-bottom:10px}.three>div{min-width:0}@media(max-width:1000px){.three{grid-template-columns:1fr}}.dlr{display:flex;justify-content:flex-end;margin:8px 0 4px}.seg button:disabled{opacity:.45;cursor:not-allowed}button.dl{font-size:12px;padding:4px 10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px 36px;margin-top:8px}.two>div{min-width:0}@media(max-width:900px){.two{grid-template-columns:1fr}}.two p{margin:4px 0 6px}#why h4{font:600 13.5px Outfit,system-ui;margin:16px 0 4px}.three h3{margin:0 0 4px}.three p{margin:6px 0 12px}.bt th,.bt td{padding:6px 5px}.bt .hbar{min-width:64px}.bt tr.tot td{border-top:2px solid var(--border)}.mini td{padding:4px 6px;border:0;vertical-align:middle}.mini th{padding:4px 6px}.mini td:first-child,.mini th:first-child{padding-left:0}.mini tr.sub td{color:var(--muted);padding-top:1px;padding-bottom:1px}.mini tr.sub td:first-child{padding-left:14px}.mini tr.tot td{border-top:1px solid var(--border);font-weight:600}.mini .hbar{min-width:60px}.rca .todo{padding-left:18px}.lnk{border:0;background:none;padding:0;color:var(--accent);font-weight:600;text-align:left}.lnk:hover{text-decoration:underline}.rca .up,.rca .dn{white-space:nowrap}.hh{align-items:center;justify-content:space-between;min-height:32px}.hh button{padding:4px 10px}
+.scroll{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:13px}th{font-weight:600;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:bottom}td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.r{text-align:right;font-variant-numeric:tabular-nums}td.r{white-space:nowrap}tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}tr.tot td{font-weight:600;border-top:2px solid var(--border)}tr.sub td{color:var(--muted);padding-top:3px;padding-bottom:7px}tr.sub td:first-child{padding-left:26px}
+.car::before{content:"▸";display:inline-block;width:15px;color:var(--muted)}tr[aria-expanded=true] .car::before{content:"▾"}
+.sid{font:11.5px ui-monospace,Menlo,monospace;color:var(--muted);user-select:all}.inner{background:var(--soft);border-radius:10px;padding:12px 14px}.inner ol{margin:6px 0 0;padding-left:20px}
+.pill{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}.pill.g{background:var(--good-soft);color:#1c5da8}.pill.b{background:var(--bad-soft);color:#a3271b}.pill.n{background:var(--soft);color:var(--muted)}
+.hbar{position:relative;height:16px;min-width:130px}.hbar i{position:absolute;top:2px;height:12px;border-radius:3px}.hbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted);opacity:.5}
+.road{display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:9px 14px;margin-top:14px;align-items:center;max-width:900px}.road .tr{position:relative;height:26px;background:var(--soft);border-radius:4px}.road .tr i{position:absolute;inset:0 auto 0 0;background:var(--good);border-radius:4px}.road .tr b{position:absolute;top:2px;padding-left:8px;white-space:nowrap}.road .tr u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ideal)}
+.dlr{display:flex;justify-content:flex-end;margin-top:8px}.dlr button{font-size:12px;padding:4px 10px}.warn{background:#fef3c7;color:#7c3a0c;border-radius:8px;padding:9px 13px;margin-top:14px}
+svg{display:block;width:100%;max-width:760px;height:auto;overflow:visible}svg text{font:11px "Public Sans",system-ui,sans-serif;fill:var(--muted)}svg text.v{fill:var(--text);font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--text);color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;display:none;z-index:20;max-width:270px}details summary{cursor:pointer;font-weight:600}footer{padding:24px 0 50px}footer li{margin:5px 0;max-width:100ch}
+@media print{.ctl,.jump,.dlr,button,header a,#sellers{display:none!important}body{background:#fff;font-size:12px}.card{border:0;padding:8px 0;break-inside:auto}tr{break-inside:avoid}.scroll{overflow:visible}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><div><h1>0-1k Bucket Health</h1><div class="m" id="stamp">Loading…</div></div><a class="sm" href="../">← TS dashboard</a></div></header>
-<main class="wrap" id="app"><div class="card">Loading data…</div></main>
+<header><div class="wrap"><div><h1>0-1k Bucket Health</h1><div class="muted sm" id="stamp">Loading…</div></div><div class="bar" style="align-items:center"><button id="copy">Copy summary</button><button id="print">Print or save PDF</button><a class="sm" href="../">TS dashboard</a></div></div></header>
+<div id="app"><div class="wrap"><div class="card">Loading data…</div></div></div>
 <div id="tip" role="status"></div>
 <script>
 "use strict";
-/* the two bucket healths: ln 0 = PNL above -20, ln 1 = PNL 0 or above */
 const LN=[{t:-20,n:"PNL above −20%",bad:"at −20% or below"},{t:0,n:"PNL 0% or above",bad:"below 0%"}], NEAR=15;
-const F={nc:0,sp:1,pnl:2,sg:3,can:4,rto:5,cogs:6,log:7,aov:8,fee:9,cpm:10,ctr:11,c2:12,ord:13,age:14,rf:15,ad:16,src:17,p80:18,tsd:19};
-let D, S={ln:0,mode:"week",day:"",vs:7,cmp:-1,gm:"",gc:"",q:"",tab:"over",cause:"",show:"bad",limit:50,open:"",age:""}, MED={};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const n0=v=>v==null?"–":Math.round(v).toLocaleString("en-IN"), n1=v=>v==null?"–":(Math.round(v*10)/10).toFixed(1), pc=v=>v==null?"–":n1(v)+"%", rs=v=>v==null?"–":"₹"+n0(v);
+const F={nc:0,sp:1,pnl:2,sg:3,can:4,rto:5,cogs:6,log:7,aov:8,fee:9,cpm:10,ctr:11,c2:12,ord:13,age:14,ad:15};
+let D,S={ln:0,pre:"w0",a:null,b:null,gm:"",gc:"",q:"",show:"fix",prob:"",limit:25,open:"",lim2:15};
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n0=v=>v==null?"–":Math.round(v).toLocaleString("en-IN"),n1=v=>v==null?"–":(Math.round(v*10)/10).toFixed(1),pc=v=>v==null?"–":n1(v)+"%",rs=v=>v==null?"–":"₹"+n0(v),p2=v=>v==null?"–":v.toFixed(2)+"%";
 const pts=v=>{const x=Math.round(v*10)/10;return `<span class="${x>0?"up":x<0?"dn":"muted"}">${x>0?"▲ +":x<0?"▼ −":""}${Math.abs(x).toFixed(1)}</span>`};
 const ok=(r,ln=S.ln)=>!!r&&r[F.pnl]!=null&&(ln?r[F.pnl]>=0:r[F.pnl]>-20);
-const pp=v=>v==null?"No sales":(Math.abs(v)<.05&&v!==0||Math.abs(v+20)<.05&&v!==-20)?v.toFixed(2)+"%":pc(v);   // never let rounding hide which side of the line
+const pp=v=>v==null?"No sales":(Math.abs(v)<.05&&v!==0||Math.abs(v+20)<.05&&v!==-20)?v.toFixed(2)+"%":pc(v);
 const med=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);return a.length?(a[(a.length-1)>>1]+a[a.length>>1])/2:null};
-const dm=s=>new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
-const wkEnd=w=>{const y=+w.slice(0,4),k=+w.slice(4,6),d=new Date(Date.UTC(y,0,4));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)+(k-1)*7+6);return d.toISOString().slice(0,10)};
-const addD=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const wl=w=>`W${w.slice(4,6)}${w.length>6?` (as seen on ${dm(D.asof[w])})`:""}`, wr=w=>`${dm(addD(wkEnd(w),-6))} – ${dm(wkEnd(w))}`;
-const ageL=a=>a<0?"Unknown":a>12?"W12+":"W"+a, ageK=a=>a<0?-1:Math.min(a,13);
+const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0),ct=(n,w="seller")=>`${n0(n)} ${w}${n===1?"":"s"}`;
+function group(a,f){const o=new Map();for(const x of a){const k=f(x);if(!o.has(k))o.set(k,[]);o.get(k).push(x)}return o}
+const byCause=(v,f)=>[...group(v,x=>f(x).l2)].map(([k,z])=>({k,z,sub:[...group(z.filter(x=>f(x).l3),x=>f(x).l3)].map(([q,y])=>({q,z:y})).sort((a,b)=>b.z.length-a.z.length)})).sort((a,b)=>b.z.length-a.z.length);
+
+/* ---------- dates ---------- */
+const ms=s=>Date.parse(s+"T00:00:00Z"),addD=(s,n)=>new Date(ms(s)+n*864e5).toISOString().slice(0,10),dif=(a,b)=>Math.round((ms(b)-ms(a))/864e5);
+const dm=s=>new Date(s+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const mon=w=>{const y=+w.slice(0,4),d=new Date(Date.UTC(y,0,4));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7)+(+w.slice(4)-1)*7);return d.toISOString().slice(0,10)};
+const isoWk=d=>{const x=new Date(ms(d));x.setUTCDate(x.getUTCDate()+3-(x.getUTCDay()+6)%7);const y=x.getUTCFullYear();return y+String(Math.ceil(((x-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,"0")};
+const week=w=>[mon(w),addD(mon(w),6)],len=p=>dif(p[0],p[1])+1,wkOf=p=>len(p)===7&&mon(isoWk(p[0]))===p[0]&&D.weeks.includes(isoWk(p[0]))?isoWk(p[0]):null;
+const span=p=>`${dm(p[0])} – ${dm(p[1])}`,nm=p=>wkOf(p)?`W${wkOf(p).slice(4)}`:span(p),nmL=p=>wkOf(p)?`W${wkOf(p).slice(4)} (${span(p)})`:span(p);
+function presets(){const w=D.weeks,n=w.length,L=D.last,o=[];
+ for(let i=n-1;i>0;i--)o.push(["w"+(n-1-i),`${i===n-1?"Last full week: ":""}W${w[i].slice(4)} vs W${w[i-1].slice(4)}`,week(w[i]),week(w[i-1])]);
+ const back=(k,t)=>{const a=[addD(L,-k+1),L],b=[addD(L,-2*k+1),addD(L,-k)];if(b[0]>=D.start)o.push(["d"+k,t,a,b])};
+ back(7,"Last 7 days vs 7 days before");back(14,"Last 14 days vs 14 days before");back(28,"Last 28 days vs 28 days before");return o}
+
+/* ---------- one seller over any dates ---------- */
+const MEMO={};
+const RK=new Map(); // seller -> sorted weeks that have usable rates
+function rateFor(s,w,age){const r=s.r[w];if(r)return r;let k=RK.get(s);if(!k){k=Object.keys(s.r).filter(x=>s.r[x].length>1).sort();RK.set(s,k)}
+ for(let i=k.length-1;i>=0;i--)if(k[i]<w&&dif(mon(k[i]),mon(w))<=42)return s.r[k[i]];return D.med[age>=0&&age<=1?0:1]}
+function est(s,p){const i0=dif(D.start,p[0]),i1=dif(D.start,p[1]),x=s.x,W=new Map();let sp=0,im=0,cl=0,od=0;
+ for(let j=0;j<x.length;j+=6){const i=x[j];if(i<i0)continue;if(i>i1)break;const w=isoOfIdx(i);let t=W.get(w);if(!t)W.set(w,t=[0,0,0]);t[0]+=x[j+1];t[1]+=x[j+4];t[2]+=x[j+5];sp+=x[j+1];im+=x[j+2];cl+=x[j+3];od+=x[j+4]}
+ if(sp<D.floor*len(p)/7)return null;if(s.hw&&s.hw<=isoWk(p[0]))return null;
+ const age=s.gl?Math.max(0,Math.floor(dif(mon(s.gl),p[0])/7)):-1;let G=0,Gc=0,N=0,ads=0,la=0,cg=0,fe=0,inv=0,nc=0;
+ for(const [w,t] of W){const r=rateFor(s,w,age),dead=r.length<2,c=r[0]/100,T=dead?1:r[1]/100,k=dead?1:r[6],g=t[2],gc=g*(1-c),n=gc*(1-T),aov=dead?0:(r===D.med[0]||r===D.med[1])&&t[1]?g/t[1]:r[4];
+  G+=g;Gc+=gc;N+=n;ads+=t[0]*k;nc+=t[1]*(1-c);if(!dead){cg+=n*r[2];fe+=n*r[5];if(aov){la+=r[3]*gc/aov;inv+=gc/aov}}}
+ const can=G?100*(1-Gc/G):null,rto=Gc?100*(1-N/Gc):null,aov=inv?Gc/inv:od?G/od:null,log=inv?la/inv:null,sg=G?100*ads/G:null;let pnl=null;
+ if(N>0)pnl=Math.round(100*(100*(N*1-1.18*ads-la)/N-(cg+fe)/N))/100;
+ return [Math.round(nc),Math.round(sp),pnl,sg,can,rto,N?cg/N:null,log,aov,N?fe/N:null,im?1000*sp/im:null,im?100*cl/im:null,cl?100*od/cl:null,od,age,[sp,im,cl,od]]}
+const IW=[];const isoOfIdx=i=>IW[i]||(IW[i]=isoWk(addD(D.start,i)));
+/* two single full weeks: 1880's own numbers. Anything else: both sides worked out the same way from daily data */
+const real=(a=S.a,b=S.b)=>!!(wkOf(a)&&wkOf(b));
+function per(p,act){const id=p.join()+act;if(MEMO[id])return MEMO[id];const w=act&&wkOf(p),m=new Map();for(const s of D.sellers){const r=w?s.w[w]:est(s,p);if(r)m.set(s,r)}return MEMO[id]=m}
+const own=s=>(!S.gm||s.gm===S.gm)&&(!S.gc||s.gc===S.gc);
+function cnt(m,ln=S.ln,flt=own){let n=0,h=0;for(const [s,r] of m)if(flt(s)){n++;h+=ok(r,ln)}return {n,h,v:n?100*h/n:null}}
+const ageK=a=>a<0?-1:Math.min(a,13),ageL=k=>k<0?"Not known":k>12?"W12+":"W"+k;
+const idealOf=a=>D.ideal[a<0?13:ageK(a)];
+const bestWk=()=>Math.max(...D.weeks.map(w=>cnt(per(week(w),true),1,()=>true).v));
+function ideal(m){if(S.ln)return bestWk();let t=0,n=0;for(const [s,r] of m)if(own(s)){n++;t+=idealOf(r[F.age])}return n?t/n:null}
 
 /* ---------- causes ---------- */
 const L2={sg:"Spend/GMV",rto:"RTO",can:"Cancellations",cogs:"COGS",log:"Logistics vs order value",none:"No delivered sales",mix:"Small moves / rounding",ok:"Healthy"};
@@ -105,59 +110,46 @@ function l3sg(a,b,worse){ // share of the spend/GMV move: CPM up, CTR down, C2PR
  const g=(k,s)=>a[k]>0&&b[k]>0?s*Math.log(a[k]/b[k]):null, o={cpm:g(F.cpm,1),ctr:g(F.ctr,-1),c2:g(F.c2,-1),aov:g(F.aov,-1)};
  const t=a[F.sg]>0&&b[F.sg]>0?Math.log(a[F.sg]/b[F.sg]):0,known=Object.values(o).filter(x=>x!=null);
  o.sgx=known.length?t-known.reduce((x,y)=>x+y,0):t; let k="sgx",m=0;for(const i in o)if(o[i]!=null&&(worse?o[i]:-o[i])>m){m=worse?o[i]:-o[i];k=i}return {k,parts:o}}
-function l3rto(a,b,worse){const x=a[F.rf],y=b[F.rf];if(!x||!y)return "rtox";const s=worse?1:-1,c=[["o2s",(x[0]-y[0])*s/.5],["s2a",(x[1]-y[1])*s/.7],["fa",(y[2]-x[2])*s/8],["na",(x[3]-y[3])*s/8]].filter(z=>isFinite(z[1])).sort((p,q)=>q[1]-p[1]);return c[0]&&c[0][1]>=1?c[0][0]:"rtoy"}
 function noSales(r){return !r[F.ord]?"noord":(r[F.can]??0)>=99?"allcan":"allrto"}
 /* cause of a vs b. b = the seller's own earlier period, or the healthy-seller benchmark */
 function cause(a,b){const worse=!ok(a);
  if(a[F.pnl]==null)return {l2:"none",l3:noSales(a)};
- if(b[F.pnl]==null)return {l2:"none",l3:Array.isArray(b)&&!b.bench?noSales(b):"noord"};
+ if(b[F.pnl]==null)return {l2:"none",l3:noSales(b)};
  const s=split(vec(a),vec(b));let k=null,m=0;for(const i of DR){const v=worse?-s[i]:s[i];if(v>m){m=v;k=i}}
  if(!k)return {l2:"mix",l3:"",s};const l2=k==="la"?"log":k;
- return {l2,s,l3:k==="sg"?l3sg(a,b,worse).k:k==="rto"?l3rto(a,b,worse):""}}
+ return {l2,s,l3:k==="sg"?l3sg(a,b,worse).k:""}}
 
-/* ---------- periods ---------- */
-let CMP=[],COPY="";
-/* newest unsettled weeks first (1880), then the official week (best PNL); both against the week before as it looked on the same weekday.
-   Older weeks compare two settled weeks. */
-function periods(){const w=D.weeks;CMP=D.pairs.map(x=>({...x,t:`${x.k==="official"?"Official":"Early signal"}: ${wl(x.a)} vs ${wl(x.b)}`}));
- for(let i=w.indexOf(D.official)-1;i>0;i--)CMP.push({a:w[i],b:w[i-1],k:"past",t:`${wl(w[i])} vs ${wl(w[i-1])}`});
- if(S.cmp<0||S.cmp>=CMP.length)S.cmp=OFF();
- if(!D.days.includes(S.day))S.day=D.days[D.days.length-1]}
-const OFF=()=>CMP.findIndex(x=>x.k==="official"),NOWTAB=()=>S.tab==="over"||S.tab==="plan";
-const isDay=k=>k.includes("-"), wd=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"});
-/* the comparison on screen: two weeks, or two rolling 7-day windows ending on the chosen days */
-/* Overview and Fix now always use the newest week: those are the accounts to act on */
-const cur=()=>NOWTAB()?CMP[0]:S.mode==="day"?{a:S.day,b:addD(S.day,-S.vs),est:1}:CMP[S.cmp];
-const isoWk=d=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+3-(x.getUTCDay()+6)%7);const y=x.getUTCFullYear();return y+String(Math.ceil(((x-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,"0")};
-/* left 0-1k because the seller hit, not because it stopped spending */
-const hitOut=(x,c)=>x.g.startsWith("out")&&x.s.hw&&x.s.hw<=(isDay(c.a)?isoWk(addD(c.a,-6)):c.a);
-const dayList=()=>D.days.filter(d=>D.days.includes(addD(d,-S.vs))).reverse();
-const pl=k=>isDay(k)?`7 days to ${wd(k)} ${dm(k)}`:wl(k);
-const own=s=>(!S.gm||s.gm===S.gm)&&(!S.gc||s.gc===S.gc);
-const row=(s,k)=>s.p[k]||null;
-function bh(k,ln=S.ln,flt=own){let n=0,h=0;for(const s of D.sellers){const r=row(s,k);if(r&&flt(s)){n++;h+=ok(r,ln)}}return {n,h,v:n?100*h/n:null}}
-const dayOk=(c,ln=S.ln)=>c==="P"||c==="H"&&!ln;
-function dayBh(i,ln,flt=own){let n=0,h=0;for(const s of D.sellers){if(!s.d||!flt(s))continue;const c=s.d[i];if(c==="-")continue;n++;h+=dayOk(c,ln)}return {n,h,v:n?100*h/n:null}}
-function ideal(k,ln,flt=own){
- if(ln===0){let t=0,n=0;for(const s of D.sellers){const r=row(s,k);if(r&&flt(s)){n++;const g=ageK(r[F.age]);t+=D.ideal[g<0?13:g]}}return n?t/n:null}
- return bestWk(1)}
-function bestWk(ln){return Math.max(...D.weeks.filter(w=>!D.unsettled.includes(w)).map(w=>bh(w,ln,()=>true).v))}
-function bench(k){const id=k+"|"+S.ln;if(MED[id])return MED[id];const g=D.sellers.map(s=>row(s,k)).filter(r=>ok(r));const b=[];for(let i=0;i<15;i++)b[i]=med(g.map(r=>r[i]));
- const rf=g.map(r=>r[F.rf]).filter(Boolean);b[F.rf]=rf.length?[0,1,2,3,4].map(i=>med(rf.map(x=>x[i]))):null;b.bench=1;return MED[id]=b}
+function need(r){ // what one change alone brings PNL to the selected line
+ if(r[F.pnl]==null)return null;const v=vec(r),c=1-v.can/100,t=1-v.rto/100,T=LN[S.ln].t,left=100-v.fee-v.cogs-T-(model({...v})-r[F.pnl]),o={};
+ const sg=(left-v.la/t)*c*t/1.18;o.sg=sg>0?sg:null;const rt=1-(1.18*v.sg/c+v.la)/left;o.rto=left>0&&rt>=0?100*rt:null;const cg=v.cogs-(T-r[F.pnl]);o.cogs=cg>0?cg:null;return o}
+function tier(r){if(r[F.pnl]==null)return 3;if(r[F.pnl]>LN[S.ln].t-NEAR)return 0;const n=need(r);return (n.sg&&n.sg>=.7*r[F.sg])||(n.rto!=null&&r[F.rto]-n.rto<=15)?1:2}
+const PLAY={
+ cpm:(r,b)=>[`CPM is ${rs(r[F.cpm])}; healthy sellers pay about ${rs(b[F.cpm])}. Merge small ad sets and remove narrow interests so Meta has a wider audience.`,"Replace the oldest creatives with 3 new ones. Do not raise budget until CPM comes down."],
+ ctr:(r,b)=>[`CTR is ${n1(r[F.ctr])}%; healthy sellers get about ${n1(b[F.ctr])}%. Start 3–4 new creatives on the best-selling product, with product and price clear in the first 3 seconds.`,`Pause ads with CTR below ${n1(b[F.ctr]/2)}% after enough spend, and move that budget to the best ad.`],
+ c2:(r,b)=>[`C2PR is ${r[F.c2]==null?"–":r[F.c2].toFixed(2)}%; healthy sellers get about ${b[F.c2]?.toFixed(2)}%. Open the ad link on a phone and place a test order: price, COD, delivery date, coupon, page speed.`,"Compare the advertised product's price with 3 sellers in the market. Add reviews and real photos on that product page."],
+ aov:(r,b)=>[`AOV is ${rs(r[F.aov])}; healthy sellers are at ${rs(b[F.aov])}. Add a combo or pack of 2 on the top product, and set the coupon to start just above the current AOV.`],
+ sgx:(r,b)=>["Meta metrics do not explain this spend/GMV. Check Google spend and orders for the same days first."],
+ rto:(r,b)=>[`RTO is ${pc(r[F.rto])}; healthy sellers are at ${pc(b[F.rto])}. In ads, exclude states whose settled RTO is 10–15 points above this account's average, with at least 10 orders.`,"Confirm COD orders by call or WhatsApp before dispatch, and clear NDRs within 24 hours.","Block COD only on pincodes with proven high RTO. Keep COD on elsewhere, because forcing online payment cuts orders."],
+ can:(r,b)=>[`Cancellations are ${pc(r[F.can])}; healthy sellers are at ${pc(b[F.can])}. Confirm orders the same day, dispatch within 24 hours and unlist products that are out of stock.`],
+ cogs:(r,b,n)=>[`COGS is ${pc(r[F.cogs])}; healthy sellers are at ${pc(b[F.cogs])}. Hold a COGS call with the seller${n&&n.cogs?` and bring cost down to about ${pc(n.cogs)}`:""}. First check that the uploaded cost is correct.`],
+ log:(r,b)=>[`Logistics is ${rs(r[F.log])} per order on an AOV of ${rs(r[F.aov])}. Check product weight and dimensions, then add a combo to raise order value.`],
+ noord:(r)=>[`${rs(r[F.sp])} was spent with no orders. Place a test order on a phone and check that COD is on and the pincode is serviceable.`,"Stop the ad set with the most spend and no orders. Start one new campaign on the lowest-priced popular product with 3 new creatives.","Work on orders first. Leave margin and COGS until orders come regularly."],
+ allcan:()=>["Every order was cancelled. Call the seller and buyers today to find out why: stock, price or late dispatch.","Pause ads on products that cannot ship until this is fixed."],
+ allrto:(r)=>[`${r[F.ord]} orders came but none count as delivered. Check pickup and tracking of each order with the seller today.`,"Confirm COD orders by call before dispatch, and clear NDRs within 24 hours."]};
+function acts(x,bn){const r=x.r,n=need(r),o=[];const add=k=>{if(PLAY[k])o.push(...PLAY[k](r,bn,n))};
+ if(r[F.pnl]==null){add(noSales(r));return o}
+ const s=split(vec(r),vec(bn)),rank=DR.filter(k=>s[k]<-3).sort((a,b)=>s[a]-s[b]).slice(0,2);
+ for(const k of rank){if(k==="sg")add(l3sg(r,bn,true).k);else if(k==="rto")add("rto");else add(k==="la"?"log":k)}
+ if(!o.length)o.push("Every metric is close to healthy sellers. Watch it daily and keep the budget steady.");return o}
 
-/* every seller's exact share of the BH change (points); shares of any grouping add up to the total */
-function moves(c=cur()){const A=bh(c.a),B=bh(c.b),out=[];
- for(const s of D.sellers){if(!own(s))continue;const a=row(s,c.a),b=row(s,c.b);if(!a&&!b)continue;
-  const v=100*((a?(ok(a)-B.v/100)/A.n:0)-(b?(ok(b)-B.v/100)/B.n:0));
-  let g=a&&b?(ok(a)?(ok(b)?"HH":"rec"):(ok(b)?"drop":"UU")):a?(ok(a)?"inH":"inU"):(ok(b)?"outH":"outU");
-  const m={s,a,b,v,g};if(g==="rec"||g==="drop")m.c=cause(a,b);out.push(m)}
- return {c,A,B,d:A.v-B.v,m:out}}
-const sum=(a,f)=>a.reduce((x,y)=>x+f(y),0);
-function group(a,f){const o=new Map();for(const x of a){const k=f(x);if(!o.has(k))o.set(k,[]);o.get(k).push(x)}return o}
-
-/* ---------- small charts ---------- */
-function tipOn(el,html){el.addEventListener("pointermove",e=>{const t=document.getElementById("tip");t.innerHTML=html;t.style.display="block";t.style.left=Math.min(e.clientX+12,innerWidth-280)+"px";t.style.top=(e.clientY+14)+"px"});el.addEventListener("pointerleave",()=>document.getElementById("tip").style.display="none")}
-let TIPS=[];const tip=h=>{TIPS.push(h);return `data-t="${TIPS.length-1}"`};
+const FIX={"sg/cpm":"Widen audiences, merge small ad sets, refresh creatives","sg/ctr":"3–4 new creatives on the best seller; pause weak ads","sg/c2":"Test order on phone; fix price, COD, delivery date and reviews on the ad's product page","sg/aov":"Combos and pack of 2; coupon just above current AOV","sg/sgx":"Check Google spend and orders","rto":"Exclude high-RTO states, confirm COD orders, clear NDRs in 24 hours, dispatch faster","can":"Same-day confirmation, 24-hour dispatch, unlist out-of-stock products","cogs":"COGS call with the seller; first check the uploaded cost","log":"Correct weight and dimensions; raise order value","none/noord":"Orders first: test checkout, new campaign on a low-priced product","none/allcan":"Call the seller today about stock and dispatch","none/allrto":"Check pickup and tracking of every order"};
+/* the change that takes one seller to the line; sellers needing 2+ fixes show their two biggest gaps to healthy sellers */
+const to=(a,b)=>pc(a)===pc(b)?`just below <b>${pc(a)}</b>`:`${pc(a)} → <b>${pc(b)}</b>`;
+function fixText(x,bn){const r=x.r,n=need(r);if(!n)return `${rs(r[F.sp])} spent, ${ct(r[F.ord],"order")}: ${L3[noSales(r)].toLowerCase()}`;
+ if(x.t<2){const o=[];if(n.sg&&n.sg<r[F.sg])o.push([1-n.sg/r[F.sg],`spend/GMV ${to(r[F.sg],n.sg)}`,n.sg>=.7*r[F.sg]]);if(n.rto!=null&&n.rto<r[F.rto])o.push([(r[F.rto]-n.rto)/50,`RTO ${to(r[F.rto],n.rto)}`,r[F.rto]-n.rto<=15]);
+  const e=o.filter(z=>z[2]);return (e.length?e:o).sort((a,b)=>a[0]-b[0]).map(z=>z[1]).join("<br>or ")||(n.cogs?`COGS ${pc(r[F.cogs])} → <b>${pc(n.cogs)}</b>`:"Needs more than one change")}
+ const sp=split(vec(r),vec(bn)),k=DR.filter(q=>sp[q]<-3).sort((a,b)=>sp[a]-sp[b]).slice(0,2).map(q=>{const m=KM[q==="la"?"log":q];return `${m[1]} ${m[2](r[m[0]])} (healthy ${m[2](bn[m[0]])})`});return k.join("<br>and ")||"Small gaps on every metric"}
+function tipOn(el,html){el.addEventListener("pointermove",e=>{const t=$("tip");t.innerHTML=html;t.style.display="block";t.style.left=Math.min(e.clientX+12,innerWidth-280)+"px";t.style.top=(e.clientY+14)+"px"});el.addEventListener("pointerleave",()=>$("tip").style.display="none")}
 function line(P,{ref,refL,h=170,fmt=pc,every=1,label=""}={}){const W=560,l=36,r=60,t=14,b=24,v=P.map(p=>p.v).filter(x=>x!=null);if(!v.length)return '<p class="muted">No data for this selection.</p>';
  let lo=Math.min(...v,ref??Infinity),hi=Math.max(...v,ref??-Infinity),pad=(hi-lo)*.18||hi*.1||1;lo=Math.max(0,lo-pad);hi+=pad;
  const x=i=>l+(W-l-r)*(P.length<2?.5:i/(P.length-1)),y=z=>t+(h-t-b)*(1-(z-lo)/(hi-lo));let g="";
@@ -168,341 +160,128 @@ function line(P,{ref,refL,h=170,fmt=pc,every=1,label=""}={}){const W=560,l=36,r=
   if(i===last)g+=`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>`+(ref!=null&&Math.abs(y(p.v)-y(ref))<13?`<text class="v" x="${x(i)}" y="${y(p.v)+(y(p.v)<y(ref)?-9:20)}" text-anchor="start">${fmt(p.v)}</text>`:`<text class="v" x="${x(i)+9}" y="${y(p.v)+4}">${fmt(p.v)}</text>`);
   const w=(W-l-r)/Math.max(1,P.length-1);g+=`<rect ${tip(p.t)} x="${x(i)-w/2}" y="${t}" width="${w}" height="${h-t-b}" fill="transparent"/>`});
  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}">${g}</svg>`}
-const hbar=(v,max)=>{const w=Math.min(50,50*Math.abs(v)/(max||1));return `<div class="hbar"><i style="${v<0?`right:50%`:`left:50%`};width:${w}%;background:var(--${v<0?"bad":"good"})"></i></div>`};
 
-/* ---------- overview: track BH, see which GM and which seller needs work ---------- */
-const flat=(d,m=1.05)=>Math.abs(d)<=m, noTs=s=>s.gm!=="Not on a GM roster"&&(!s.ts||s.ts[0]<addD(D.generated.slice(0,10),-7));
-const trend=(d,m)=>flat(d,m)?'<span class="pill n">About flat</span>':`<span class="pill ${d>0?"g":"b"}">${d>0?"Better":"Worse"}</span>`;
-function kpi(t,sub,A,B,vs,btn="",m){const d=A.v!=null&&B.v!=null?A.v-B.v:null;return `<section class="card kp"><div class="bar hh"><h2>${t}</h2>${d==null?"":trend(d,m)}</div><div class="muted sm">${sub}</div><div class="big">${pc(A.v)}</div><div class="sm">${A.h} of ${A.n} running sellers<br>${d==null?"":`${pts(d)} pts vs ${pc(B.v)}, ${vs}`}</div>${btn}</section>`}
-function mini(c,o){const A=bh(c.a,o),B=bh(c.b,o);return `<div class="sm mt">${LN[o].n}: <b>${pc(A.v)}</b> ${B.v!=null&&A.v!=null?pts(A.v-B.v):""}</div>`}
-function vOver(M){const L=S.ln,o=1-L,f=CMP[OFF()],e=D.pairs[0].k==="early"?CMP[0]:null,i=D.days.length-1,d0=D.days[i],age=k=>Math.round((new Date(D.generated.slice(0,10))-new Date(wkEnd(k)))/864e5);
- const go=(n,t)=>`<button class="mt" data-cmp="${n}">${t}</button>`;
- const tiles=kpi("Official bucket health",`${wl(f.a)}, ${wr(f.a)}. Settled, best PNL`,bh(f.a),bh(f.b),`${wl(f.b)}`,mini(f,o)+go(OFF(),"Why it moved"))
- +(e?kpi("Early signal",`${wl(e.a)}, ${wr(e.a)}. ${age(e.a)} days old, not final, 1880 PNL`,bh(e.a),bh(e.b),`${wl(e.b)}`,mini(e,o)+go(0,"Why it moved")):"")
- +kpi("Last 7 days",`${dm(addD(d0,-6))} to ${dm(d0)}. Estimate, 1880 rates`,dayBh(i,L),dayBh(i-7,L),`7 days to ${dm(D.days[i-7])}`,`<div class="sm mt">${LN[o].n}: <b>${pc(dayBh(i,o).v)}</b> ${pts(dayBh(i,o).v-dayBh(i-7,o).v)}</div><button class="mt" data-latest="1">See day view</button>`,Math.max(1.05,Math.abs(D.backtest[L].est-D.backtest[L].actual)));
- const sw=D.weeks.filter(w=>!D.unsettled.includes(w)),I=ideal(f.a,L),bk=bestWk(L),W=sw.map(w=>{const x=bh(w);return {l:wl(w),v:x.v,t:`<b>${wl(w)}</b> ${wr(w)}<br>${pc(x.v)} healthy<br>${x.h} of ${x.n} sellers`}}),P=D.days.map((d,j)=>{const x=dayBh(j,L);return {l:dm(d),v:x.v,t:`<b>7 days to ${dm(d)}</b><br>${pc(x.v)} healthy (estimate)<br>${x.h} of ${x.n} sellers`}});
- const bad=M.m.filter(x=>x.a&&!ok(x.a)).map(x=>({...x,r:x.a,c2:cause(x.a,bench(M.c.a)),t:tier(x.a)})),near=bad.filter(x=>x.t<2),A=M.A,to=bk?Math.max(0,Math.ceil(bk/100*A.n-1e-9)-A.h):0,toI=Math.max(0,Math.ceil(ideal(M.c.a,L)/100*A.n-1e-9)-A.h);
- const rank=[...near].sort((a,b)=>(b.r[F.nc]>=10)-(a.r[F.nc]>=10)||a.t-b.t||b.r[F.pnl]-a.r[F.pnl]),bn=bench(M.c.a);
- const gms=[...group(M.m,x=>x.s.gm)].map(([k,v])=>{const a=v.filter(x=>x.a),b=v.filter(x=>x.b),B=bad.filter(x=>x.s.gm===k),q=f=>v.filter(f).length;return {k,n:a.length,h:a.filter(x=>ok(x.a)).length,b:b.length,bh:b.filter(x=>ok(x.b)).length,d:q(x=>x.g==="drop"),r:q(x=>x.g==="rec"),near:B.filter(x=>x.t<2).length,no:k==="Not on a GM roster"?null:B.filter(x=>x.t<2&&noTs(x.s)).length}}).filter(x=>x.n).sort((a,b)=>b.near-a.near);
- const pb=byCause(bad,x=>x.c2).slice(0,5);
- return `<div class="grid3">${tiles}</div>
- <p class="note"><b>How to read this:</b> report the official number. A week becomes official 9 days after it ends, when most RTO is in. The early signal is a warning only. A change of about 1 point is flat (about 1.5 points for the daily estimate).</p>
- <div class="grid2"><section class="card"><h2>Weekly trend, settled weeks</h2><p class="muted sm">${LN[L].n}. Ideal for the ${wl(f.a)} go-live mix.</p>${line(W,{ref:S.ln?bk:I,refL:S.ln?"Best":"Ideal",label:"Weekly settled bucket health"})}</section>
- <section class="card"><h2>Daily trend, estimate</h2><p class="muted sm">${LN[L].n}. Each point is the 7 days ending that day, on 1880 rates.</p>${line(P,{every:5,label:"Daily bucket health"})}</section></div>
- <section class="card"><h2>What it takes to improve</h2><p class="say">${to?`<b>${ct(to,"more healthy seller")}</b> would match your best settled week (${pc(bk)}).`:`${wl(M.c.a)} already matches your best settled week (${pc(bk)}).`}${D.unsettled.includes(M.c.a)?" That target is on best PNL and this week is on 1880, so use it as a guide.":""}${L||!toI?"":` The ideal of ${pc(ideal(M.c.a,L))} needs ${toI}.`} <b>${near.length}</b> of the ${bad.length} unhealthy sellers are close to the line or one fix away.</p>
- <div class="scroll"><table><thead><tr><th>Main problem</th><th class="r">Unhealthy sellers</th><th class="r">Close or one fix</th><th>What to do</th></tr></thead><tbody>${pb.map(g=>{const q=g.sub[0]?g.k+"/"+g.sub[0].q:"";return `<tr class="click" data-plan="${g.k}" tabindex="0"><td><b>${L2[g.k]}</b>${g.sub[0]&&g.sub[0].q!=="rtox"?`<br><span class="muted">mostly ${L3[g.sub[0].q]}</span>`:""}</td><td class="r">${g.z.length}</td><td class="r">${g.z.filter(x=>x.t<2).length}</td><td>${FIX[q]||FIX[g.k]||"Review the account"}</td></tr>`}).join("")}</tbody></table></div></section>
- <section class="card"><div class="bar hh"><h2>Fix these first</h2><button data-tab="plan">See the full list</button></div><p class="muted sm">${wl(M.c.a)} sellers with the best chance to recover: 10+ orders not cancelled first, then closest to the line.</p><div class="scroll"><table><thead><tr><th>Seller</th><th>GM / GC</th><th class="r">PNL now</th><th class="r">Orders</th><th>Main problem</th><th>What takes it to the line</th><th>Last TS</th></tr></thead><tbody>${rank.slice(0,FULL?1e9:10).map(x=>`<tr><td><b>${esc(x.s.n||"No name")}</b><br><span class="sid">${x.s.id}</span></td><td>${esc(x.s.gm)}<br><span class="muted">${esc(x.s.gc)}</span></td><td class="r"><b>${pp(x.r[F.pnl])}</b></td><td class="r">${x.r[F.ord]}</td><td><b>${L2[x.c2.l2]}</b>${x.c2.l3&&x.c2.l3!=="rtox"?`<br><span class="muted">${L3[x.c2.l3]}</span>`:""}</td><td style="min-width:190px">${fixText(x,bn)}</td><td>${lts(x.s)}</td></tr>`).join("")||'<tr><td colspan="7">None right now.</td></tr>'}</tbody></table></div></section>
- <section class="card"><h2>GM tracker</h2><p class="muted sm">${wl(M.c.a)} against ${wl(M.c.b)}. With about 40 sellers per GM, one seller moves bucket health by 2 to 3 points, so look at the counts too. Click a GM to see their list.</p><div class="scroll"><table><thead><tr><th>GM</th><th class="r">Running</th><th class="r">Healthy</th><th class="r">Bucket health</th><th class="r">Week before</th><th class="r">Dropped</th><th class="r">Recovered</th><th class="r">Close or one fix</th><th class="r">Of these, no TS in 7 days</th></tr></thead><tbody>${gms.map(x=>`<tr class="click" data-gmgo="${esc(x.k)}" tabindex="0"><td><b>${esc(x.k)}</b></td><td class="r">${x.n}</td><td class="r">${x.h}</td><td class="r"><b>${pc(100*x.h/x.n)}</b></td><td class="r">${x.b?pc(100*x.bh/x.b):"–"}</td><td class="r">${x.d}</td><td class="r">${x.r}</td><td class="r">${x.near}</td><td class="r">${x.no==null?"–":x.no}</td></tr>`).join("")}</tbody></table></div><p class="muted sm">TS dates come from the TS dashboard and include auto TS.</p></section>`}
-/* one line above every analysis tab: what is being compared */
-function strap(M){const c=M.c,o=1-S.ln,A=bh(c.a,o),B=bh(c.b,o),I=ideal(c.a,S.ln),k={official:"Official, settled, best PNL",early:"Early signal, not final, 1880 PNL",past:"Settled weeks, best PNL"}[c.k]||"Estimate, 1880 rates";
- return `<section class="card strap"><div><span class="muted sm">${k}</span><div><b class="big2">${pc(M.A.v)}</b> ${pts(M.d)} pts</div><span class="sm">${pl(c.a)} vs ${pl(c.b)}, ${pc(M.B.v)}</span></div><div><span class="muted sm">Healthy / running</span><b>${M.A.h} / ${M.A.n}</b></div><div><span class="muted sm">${LN[o].n}</span><b>${pc(A.v)} ${A.n&&B.n?pts(A.v-B.v):""}</b></div><div><span class="muted sm">${S.ln?"Target: best settled week":"Ideal for this go-live mix"}</span><b>${pc(I)}</b></div></section>`}
+/* ---------- compare two periods ---------- */
+function moves(a=S.a,b=S.b){const act=real(a,b),MA=per(a,act),MB=per(b,act),A=cnt(MA),B=cnt(MB),out=[],hitBy=isoWk(a[0]);
+ for(const s of new Set([...MA.keys(),...MB.keys()])){if(!own(s))continue;const x=MA.get(s)||null,y=MB.get(s)||null;
+  const v=100*((x?(ok(x)-B.v/100)/A.n:0)-(y?(ok(y)-B.v/100)/B.n:0));
+  const g=x&&y?(ok(x)?(ok(y)?"same":"rec"):(ok(y)?"drop":"same")):x?"in":s.hw&&s.hw<=hitBy?"hit":"out";
+  const m={s,a:x,b:y,v,g};if(g==="rec"||g==="drop")m.c=cause(x,y);out.push(m)}
+ return {A,B,d:A.v-B.v,m:out,MA,act,by:g=>out.filter(x=>x.g===g)}}
+function bench(m){const g=[...m.values()].filter(r=>ok(r)),b=[];for(let i=0;i<15;i++)b[i]=med(g.map(r=>r[i]));return b}
+const TIER=["Close to the line","One fix away","Needs 2 or more fixes","No delivered sales"];
+const causeN=c=>c.l3?`${L2[c.l2]}: ${L3[c.l3]}`:L2[c.l2],why1=v=>{const g=byCause(v,x=>x.c)[0];return g?`${L2[g.k]} (${g.z.length} of ${v.length})${g.sub[0]?`, mostly ${L3[g.sub[0].q]} (${g.sub[0].z.length})`:""}`:"–"};
+const lts=s=>s.ts&&s.ts[0]?`${dm(s.ts[0])} <span class="muted">${s.ts[1]==="m"?"manual":"auto"}</span>`:"–";
 
-/* ---------- the full written RCA ---------- */
-const nm=k=>{const [a,b]=k.split("/");return b&&b!=="rtox"?`${L2[a]} → ${L3[b]}`:L2[a]};
-const f2=v=>v==null?"–":v.toFixed(2)+"%", KM={sg:[F.sg,pc,"spend/GMV"],cpm:[F.cpm,rs,"CPM"],ctr:[F.ctr,f2,"CTR"],c2:[F.c2,f2,"C2PR"],aov:[F.aov,rs,"AOV"],rto:[F.rto,pc,"RTO"],can:[F.can,pc,"cancellations"],cogs:[F.cogs,pc,"COGS"],log:[F.log,rs,"logistics per order"]};
-const ct=(n,w="seller")=>`${n} ${w}${n===1?"":"s"}`, few=v=>v.filter(x=>x.a[F.ord]<10).length;
-const byCause=(v,f)=>[...group(v,x=>f(x).l2)].map(([k,z])=>({k,z,sub:[...group(z.filter(x=>f(x).l3&&f(x).l3!=="rtox"),x=>f(x).l3)].map(([q,y])=>({q,z:y})).sort((a,b)=>b.z.length-a.z.length)})).sort((a,b)=>b.z.length-a.z.length);
-const shift=(k,v)=>k==="log"?shift1("log",v)+", "+shift1("aov",v):shift1(k,v);
-const shift1=(k,v)=>{const m=KM[k];return m?`median ${m[2]} ${m[1](med(v.map(x=>x.b[m[0]])))} → ${m[1](med(v.map(x=>x.a[m[0]])))}`:""};
-const versus=(k,v,bn)=>k==="log"?versus1("log",v,bn)+"; "+versus1("aov",v,bn):versus1(k,v,bn);
-const versus1=(k,v,bn)=>{const m=KM[k];return m?`median ${m[2]} ${m[1](med(v.map(x=>x.a[m[0]])))}, healthy sellers ${m[1](bn[m[0]])}`:""};
-const mv=x=>{const c=x.c,o=[];for(const k of c.l2==="log"?["log","aov"]:[c.l2,c.l3])if(KM[k]&&x.a&&x.b){const m=KM[k];o.push(`${m[2]} ${m[1](x.b[m[0]])} → ${m[1](x.a[m[0]])}`)}return o.join("<br>")||`${x.b[F.ord]} → ${x.a[F.ord]} orders`};
-function acct(v){return `<div class="scroll"><table><thead><tr><th>Seller</th><th>GM / GC</th><th class="r">Went live</th><th class="r">PNL before → now</th><th>Problem → reason</th><th>What changed</th><th class="r">Orders now</th></tr></thead><tbody>${v.map(x=>`<tr><td><b>${esc(x.s.n||"No name")}</b><br><span class="sid">${x.s.id}</span></td><td>${esc(x.s.gm)}<br><span class="muted">${esc(x.s.gc)}</span></td><td class="r">${ageL(x.a[F.age])}</td><td class="r">${pp(x.b[F.pnl])} → <b>${pp(x.a[F.pnl])}</b></td><td>${nm(x.c.l2+"/"+x.c.l3).replace(/ → $/,"")}</td><td>${mv(x)}</td><td class="r">${x.a[F.ord]}</td></tr>`).join("")}</tbody></table></div>`}
-function reasons(v){return byCause(v,x=>x.c).map(g=>`<li><b>${L2[g.k]}: ${ct(g.z.length)}</b> (${pts(sum(g.z,x=>x.v))} pts)${KM[g.k]?`, ${shift(g.k,g.z)}`:""}.${g.sub.length?`<ul>${g.sub.map(q=>`<li>${L3[q.q]}: ${ct(q.z.length)}${KM[q.q]?`, ${shift(q.q,q.z)}`:""}</li>`).join("")}</ul>`:""}</li>`).join("")}
-function vFull(M){const r=M.m,by=g=>r.filter(x=>x.g===g),d=by("drop").sort((a,b)=>a.c.l2.localeCompare(b.c.l2)||a.c.l3.localeCompare(b.c.l3)),c=by("rec").sort((a,b)=>a.c.l2.localeCompare(b.c.l2)||a.c.l3.localeCompare(b.c.l3)),iH=by("inH"),iU=by("inU"),oH=by("outH"),oU=by("outU"),hit=r.filter(x=>hitOut(x,M.c)),bn=bench(M.c.a),L=LN[S.ln],o=1-S.ln,Ao=bh(M.c.a,o),Bo=bh(M.c.b,o);
- const now=pl(M.c.a),was=pl(M.c.b),dir=Math.abs(M.d)<.05?"did not move":M.d<0?"dropped":"improved";
- const bad=r.filter(x=>x.a&&!ok(x.a)).map(x=>({...x,c2:cause(x.a,bn),t:tier(x.a)})),bc=byCause(bad,x=>x.c2),T=[0,1,2,3].map(t=>bad.filter(x=>x.t===t).length);
- const ag=ageRows(M),aw=[...ag].filter(x=>x.tot<-.05).sort((a,b)=>a.tot-b.tot).slice(0,4),ab=[...ag].filter(x=>x.tot>.05).sort((a,b)=>b.tot-a.tot).slice(0,4);
- const agl=x=>{const w=x.k>=0&&x.k<13?` (went live ${goWk(M,x.k)})`:"",z=byCause(bad.filter(y=>ageK(y.a[F.age])===x.k),y=>y.c2)[0];return `<li><b>${ageL(x.k)}</b>${w}: ${pts(x.tot)} pts. Healthy ${x.pb} of ${x.b} before, ${x.pa} of ${x.a} now.${z?` Main problem of its unhealthy sellers: ${L2[z.k]}${z.sub[0]?` → ${L3[z.sub[0].q]}`:""} (${z.z.length} of ${x.a-x.pa}).`:""}</li>`};
- const gm=[...group(r,x=>x.s.gm)].map(([k,v])=>({k,v:sum(v,x=>x.v),n:v.filter(x=>x.a).length,h:v.filter(x=>ok(x.a)).length,d:v.filter(x=>x.g==="drop").length,r:v.filter(x=>x.g==="rec").length})).sort((a,b)=>a.v-b.v),gl=x=>`<li><b>${esc(x.k)}</b>: ${pts(x.v)} pts, ${x.h} healthy of ${x.n} running, ${x.d} dropped, ${x.r} recovered</li>`;
- const flow=[["Dropped",d,`were healthy, now ${L.bad}`],["Recovered",c,"were not healthy, now healthy"],["Started spending ₹3,000+",[...iH,...iU],`${iH.length} healthy, ${iU.length} not healthy`],["Left 0-1k because they hit",hit,`${hit.filter(x=>x.g==="outH").length} were healthy. Good news, but it lowers bucket health`],["Stopped or went under ₹3,000",[...oH,...oU].filter(x=>!hit.includes(x)),`${oH.filter(x=>!hit.includes(x)).length} were healthy, ${oU.filter(x=>!hit.includes(x)).length} were not`],["Stayed on the same side",r.filter(x=>x.g==="HH"||x.g==="UU"),"each seller weighs more or less when the number of running sellers changes"]];
- const I=ideal(M.c.a,S.ln),nd=Math.max(0,Math.ceil(I/100*M.A.n-1e-9)-M.A.h);
- /* one headline, then: what moved it / why / do now. The evidence sits in the closed sections below */
- const SH={"Recovered":"Recovered","Dropped":"Dropped","Left 0-1k because they hit":"Hit and left 0-1k","Started spending ₹3,000+":"Started spending","Stopped or went under ₹3,000":"Stopped spending","Stayed on the same side":"Others, no change"};
- const fl=flow.map(([l,v])=>({l:SH[l],n:v.length,v:sum(v,x=>x.v)})),mx=Math.max(...fl.map(x=>Math.abs(x.v)),.1),top=[...fl].filter(x=>x.l!=="Others, no change"&&x.n).sort((a,b)=>a.v-b.v),lo=top[0],hi=top[top.length-1];
- const say={"Recovered":n=>`${n} recovered`,"Dropped":n=>`${n} dropped below the line`,"Hit and left 0-1k":n=>`${n} hit and left 0-1k`,"Started spending":n=>`${n} started spending`,"Stopped spending":n=>`${n} stopped spending`},A1=v=>Math.abs(v).toFixed(1);
- const mainR=v=>{const g=byCause(v,x=>x.c)[0];return g?`, most often because of ${g.k==="sg"&&g.sub[0]&&g.sub[0].z.length*2>g.z.length?L3[g.sub[0].q]:L2[g.k]}`:""};
- const part=x=>x.l==="Dropped"?say[x.l](ct(x.n))+mainR(d):x.l==="Recovered"?say[x.l](ct(x.n))+mainR(c):say[x.l](ct(x.n));
- const neg=lo&&lo.v<-.05?`Pulled down most by: ${part(lo)} (−${A1(lo.v)}).`:"",pos=hi&&hi.v>.05?`Lifted most by: ${part(hi)} (+${A1(hi.v)}).`:"";
- const head=`Bucket health ${Math.abs(M.d)<.05?"held at":M.d<0?`fell ${A1(M.d)} pts to`:`rose ${A1(M.d)} pts to`} ${pc(M.A.v)}`;
- const cnt=(v,f)=>{const o={};for(const x of v){const y=f(x);o[y.l2]=(o[y.l2]||0)+1;if(y.l2==="sg"&&y.l3)o["sg/"+y.l3]=(o["sg/"+y.l3]||0)+1}return o},K=[cnt(d,x=>x.c),cnt(c,x=>x.c),cnt(bad,x=>x.c2)],tot=k=>K.reduce((a,o)=>a+(o[k]||0),0);
- const kr=(k,l,sb)=>tot(k)?`<tr${sb?' class="sub"':""}><td>${l}</td>${K.map(o=>`<td class="r">${o[k]||"–"}</td>`).join("")}</tr>`:"";
- const why=`<table class="mini"><thead><tr><th>Main problem</th><th class="r">Dropped</th><th class="r">Recovered</th><th class="r">Unhealthy</th></tr></thead><tbody>${kr("sg","Spend/GMV")}${["c2","cpm","aov","ctr","sgx"].map(q=>kr("sg/"+q,q==="sgx"?"Not explained by Meta":L3[q],1)).join("")}${["rto","none","can","cogs","log","mix"].map(k=>kr(k,L2[k])).join("")}<tr class="tot"><td>Total sellers</td>${[d,c,bad].map(v=>`<td class="r">${v.length}</td>`).join("")}</tr></tbody></table>`;
- const moved=`<table class="mini"><thead><tr><th>Sellers</th><th class="r"></th><th></th><th class="r">Points</th></tr></thead><tbody>${fl.map(x=>`<tr><td>${x.l}</td><td class="r">${x.n}</td><td style="width:34%">${hbar(x.v,mx)}</td><td class="r">${pts(x.v)}</td></tr>`).join("")}<tr class="tot"><td colspan="3">Total change</td><td class="r">${pts(M.d)}</td></tr></tbody></table>`;
- const todo=[d.length&&["dropped",`TS the ${d.length} that dropped`,"They were healthy last time"],T[0]&&["tier0",`TS the ${T[0]} within 15 points`,"Closest to the line"],T[1]&&["tier1",`Fix one thing on ${T[1]} more`,"One metric each"]].filter(Boolean);
- const place=(w,g,f)=>[w&&`${ageL(w.k)} go-live sellers (${f(w.tot)})`,!S.gm&&g&&`${esc(g.k)} (${f(g.v)})`].filter(Boolean).join(", "),gw=gm.filter(x=>x.v<-.05)[0],gb=gm.filter(x=>x.v>.05).slice(-1)[0],sg=v=>(v<0?"−":"+")+A1(v),hurt=place(aw[0],gw,pts),help=place(ab[0],gb,pts);
- const goal=nd?`${ct(nd,"more healthy seller")} needed to reach the ${S.ln?"target":"ideal"} of ${pc(I)}.`:`The ${S.ln?"target":"ideal"} of ${pc(I)} is met.`;
- COPY=[`0-1k bucket health (${L.n}), ${now} vs ${was}`,`${head}, ${M.A.h} of ${M.A.n} sellers (was ${pc(M.B.v)}).`,neg,pos,`What moved it: ${fl.map(x=>`${x.l} ${x.n} (${sg(x.v)})`).join(", ")}.`,bad.length?`Main problems of the ${bad.length} unhealthy sellers: ${bc.slice(0,3).map(g=>`${L2[g.k]} ${g.z.length}`).join(", ")}.`:"",place(aw[0],gw,sg)&&`Hurt most: ${place(aw[0],gw,sg)}.`,place(ab[0],gb,sg)&&`Helped most: ${place(ab[0],gb,sg)}.`,`Do now: ${todo.map((t,i)=>`${i+1}. ${t[1]}`).join("  ")}`,goal].filter(Boolean).map(t=>{const e=document.createElement("i");e.innerHTML=t;return e.textContent}).join("\n");
- const box=(t,h,id="")=>`<details class="more" id="${id}"><summary>${t}</summary><div>${h}</div></details>`;
- return `<section class="card rca"><div class="bar hh"><span class="muted sm">RCA summary: ${now} vs ${was}, ${L.n}</span><button id="copy">Copy summary</button></div><div id="rcatext">
- <p class="head">${head}</p><p class="lead">${[neg,pos].filter(Boolean).join("<br>")}</p>
- <div class="three"><div><h3>What moved it</h3>${moved}</div><div><h3>Why</h3>${why}</div>
- <div><h3>Do now</h3><ol class="todo">${todo.map(t=>`<li><button class="lnk" data-go="${t[0]}">${t[1]}</button><br><span class="muted sm">${t[2]}</span></li>`).join("")}</ol><p class="sm">${goal}</p>${hurt||help?`<h3>Where</h3><p class="sm">${hurt?`<b>Hurt most:</b> ${hurt}`:""}${hurt&&help?"<br>":""}${help?`<b>Helped most:</b> ${help}`:""}</p>`:""}</div></div></div>
- <h3>Details</h3>
- ${d.length?box(`Dropped: ${ct(d.length)}, reasons and accounts`,`<ul>${reasons(d)}</ul>${few(d)?`<p class="muted">${few(d)} of these ${d.length} had fewer than 10 orders, so one or two orders can swing their PNL.</p>`:""}${acct(d)}`,"dropped"):""}
- ${c.length?box(`Recovered: ${ct(c.length)}, reasons and accounts`,`<ul>${reasons(c)}</ul>${few(c)?`<p class="muted">${few(c)} of these ${c.length} had fewer than 10 orders, so check them again next week.</p>`:""}${acct(c)}`):""}
- ${bad.length?box(`${bad.length} sellers ${L.bad}: L3 reasons and fixes`,`<p class="muted">Main problem of each seller, compared with the median healthy seller.</p><ul>${bc.map(g=>{const q=g.sub[0]&&g.k+"/"+g.sub[0].q,fx=FIX[q]||FIX[g.k];return `<li><b>${L2[g.k]}: ${ct(g.z.length)}</b>${KM[g.k]?`, ${versus(g.k,g.z,bn)}`:""}.${g.sub.length?`<ul>${g.sub.map(q=>`<li>${L3[q.q]}: ${ct(q.z.length)}${KM[q.q]?`, ${versus(q.q,q.z,bn)}`:""}</li>`).join("")}</ul>`:""}${fx?`<div class="muted">Fix${g.sub[0]?` for ${L3[g.sub[0].q]}`:""}: ${fx}.</div>`:""}</li>`}).join("")}</ul>${D.hasRtoFunnel?"":'<p class="muted">RTO is not split into O2S / S2A, because no current Metabase export has that data.</p>'}`):""}
- ${aw.length||ab.length?box("Go-live weeks",`${aw.length?`<h4>Pulled bucket health down</h4><ul>${aw.map(agl).join("")}</ul>`:""}${ab.length?`<h4>Helped bucket health</h4><ul>${ab.map(agl).join("")}</ul>`:""}`):""}
- ${S.gm?"":box("GMs",`${gm.some(x=>x.v<-.05)?`<h4>Pulled it down most</h4><ul>${gm.filter(x=>x.v<-.05).slice(0,4).map(gl).join("")}</ul>`:""}${gm.some(x=>x.v>.05)?`<h4>Helped most</h4><ul>${gm.filter(x=>x.v>.05).slice(-4).reverse().map(gl).join("")}</ul>`:""}`)}
- </section>`}
-/* ---------- why C2PR and CPM moved: pooled Meta numbers, same sellers, chance test, accounts behind it ---------- */
-const PAYN={drop:"Dropped",rec:"Recovered",worse:"C2PR clearly worse",better:"C2PR clearly better"};
-function vWhy(M){if(isDay(M.c.a)&&S.vs===1)return "";
- const ad=x=>x&&x[F.ad]||[0,0,0,0],add=(v,k)=>v.reduce((t,x)=>{const a=ad(x[k]);return t.map((q,i)=>q+a[i])},[0,0,0,0]),cpm=t=>t[1]?1000*t[0]/t[1]:null,c2=t=>t[2]?100*t[3]/t[2]:null,ctr=t=>t[1]?100*t[2]/t[1]:null;
- const A=M.m.filter(x=>x.a),B=M.m.filter(x=>x.b),same=M.m.filter(x=>x.a&&x.b),dr=same.filter(x=>x.g==="drop"),mdn=(v,k,f)=>med(v.map(x=>f(ad(x[k]))).filter(q=>q!=null));
- const ch=(p,q,up)=>{if(p==null||q==null||!p)return "–";const d=100*(q/p-1);return `<span class="${Math.abs(d)<3?"muted":(d>0)===up?"up":"dn"}">${d>0?"+":d<0?"−":""}${Math.abs(d).toFixed(0)}%</span>`};
- const tr=(l,p,q,f,up)=>`<tr><td>${l}</td><td class="r">${p==null?"–":f(p)}</td><td class="r"><b>${q==null?"–":f(q)}</b></td><td class="r">${ch(p,q,up)}</td></tr>`,head=`<thead><tr><th></th><th class="r">Before</th><th class="r">Now</th><th class="r">Change</th></tr></thead>`;
- /* could the C2PR move be luck? two-sided 5% test on orders given clicks; needs 50+ clicks in both periods */
- const T=same.map(x=>{const a=ad(x.a),b=ad(x.b),n=a[3]+b[3],p=a[2]/((a[2]+b[2])||1);return {x,a,b,z:a[2]>=50&&b[2]>=50&&n?(a[3]-n*p)/Math.sqrt(n*p*(1-p)):null}}).filter(t=>t.z!=null),W=T.filter(t=>t.z<-1.96).sort((p,q)=>q.a[0]-p.a[0]),G=T.filter(t=>t.z>1.96);
- const pa=add(A,"a"),pb=add(B,"b"),sa=add(same,"a"),sb=add(same,"b"),da=add(dr,"a"),db=add(dr,"b"),dir=(p,q)=>{const d=p?100*(q/p-1):0;return Math.abs(d)<3?"was about flat":`${d>0?"rose":"fell"} ${Math.abs(d).toFixed(0)}%`};
- const lead=W.length>G.length*1.3?`More sellers got clearly worse (${W.length}) than clearly better (${G.length}).`:G.length>W.length*1.3?`More sellers got clearly better (${G.length}) than clearly worse (${W.length}).`:`About as many sellers got clearly better (${G.length}) as clearly worse (${W.length}), so it is account by account, not a 0-1k-wide problem.`;
- /* CPM: extra rupees paid because this seller's own CPM rose */
- const X=same.map(x=>{const a=ad(x.a),b=ad(x.b);return {x,a,b,e:a[1]&&b[1]?(cpm(a)-cpm(b))*a[1]/1000:0}}).sort((p,q)=>q.e-p.e),top=X.filter(t=>t.e>0).slice(0,5),rest=X.filter(t=>!top.includes(t)).map(t=>t.x),ra=add(rest,"a"),rb=add(rest,"b"),st=M.m.filter(x=>x.a&&!x.b),lf=M.m.filter(x=>x.b&&!x.a),ms=mdn(st,"a",cpm),ml=mdn(lf,"b",cpm);
-const P=D.pay||{},p1=P[M.c.b.slice(0,6)],p2=P[M.c.a],codFall=i=>p1&&p2&&p1[i]&&p2[i]&&p1[i][3]>=5&&p2[i][3]>=5&&p1[i][2]-p2[i][2]>=20,grp={drop:dr.map(x=>x.s.id),rec:same.filter(x=>x.g==="rec").map(x=>x.s.id),worse:W.map(t=>t.x.s.id),better:G.map(t=>t.x.s.id)};
- const hint=t=>{const o=[],id=t.x.s.id,k=x=>x[F.aov],u=(p,q)=>q&&p?p/q-1:0;if(codFall(id))o.push(`<b>COD orders fell from ${pc(p1[id][2])} to ${pc(p2[id][2])}.</b> Check if COD was switched off or limited`);if(u(k(t.x.a),k(t.x.b))>.15)o.push(`AOV up: ${rs(k(t.x.b))} → ${rs(k(t.x.a))}. Check price or offer change`);if(u(t.a[2],t.b[2])>.3)o.push("Clicks up 30%+. Check new audience or campaign");if(u(ctr(t.a),ctr(t.b))>.2)o.push("CTR up, orders not. Check that the ad matches the product page");return o.join("<br>")||"Ads look the same. Check stock, COD, delivery date and checkout on the store"};
- const nmc=x=>`<td><b>${esc(x.s.n||"No name")}</b><br><span class="sid">${x.s.id}</span></td><td>${esc(x.s.gm)}</td>`;
- const pay=p1&&p2?`<h4>Online vs COD orders</h4><div class="scroll"><table class="mini"><thead><tr><th>Sellers</th><th class="r">With orders<br>both weeks</th><th class="r">No COD orders<br>before → now</th><th class="r">Half or more online<br>before → now</th><th class="r">Median online share<br>before → now</th><th class="r">COD share fell<br>20+ points</th></tr></thead><tbody>${Object.keys(PAYN).map(k=>{const v=grp[k].filter(i=>p1[i]&&p2[i]).map(i=>[p1[i],p2[i]]),n=(j,f)=>v.filter(q=>f(q[j])).length,only=q=>q[2]===0,half=q=>q[0]>=50;return `<tr><td>${PAYN[k]}</td><td class="r">${v.length} of ${grp[k].length}</td><td class="r">${n(0,only)} → <b>${n(1,only)}</b></td><td class="r">${n(0,half)} → <b>${n(1,half)}</b></td><td class="r">${v.length?`${pc(med(v.map(q=>q[0][0])))} → <b>${pc(med(v.map(q=>q[1][0])))}</b>`:"–"}</td><td class="r">${grp[k].filter(codFall).length}</td></tr>`}).join("")}</tbody></table></div><p class="muted sm">From actual orders (card 820), pulled only for these sellers. It shows how buyers paid, not the store's payment setting. Partial COD is not counted as COD. The last column needs 5+ orders not cancelled in both weeks.</p>`:"";
- return `<section class="card" id="why"><h2>Why C2PR and CPM moved</h2><div class="two"><div><h3>C2PR (orders ÷ Meta clicks)</h3><p class="sm">C2PR ${dir(c2(pb),c2(pa))} across all running sellers. ${lead}</p><table class="mini">${head}<tbody>${tr("All running sellers",c2(pb),c2(pa),f2,true)}${tr(`Same ${same.length} sellers in both`,c2(sb),c2(sa),f2,true)}${tr("Middle seller (median)",mdn(B,"b",c2),mdn(A,"a",c2),f2,true)}${dr.length?tr(`The ${dr.length} that dropped`,c2(db),c2(da),f2,true):""}</tbody></table></div>
- <div><h3>CPM</h3><p class="sm">CPM ${dir(cpm(pb),cpm(pa))} across all running sellers.${ms!=null&&ml!=null?` Sellers who started have a median CPM of ${rs(ms)}, those who left had ${rs(ml)}.`:""}${top.length&&cpm(rb)?` Without the 5 accounts below, CPM of the same sellers ${dir(cpm(rb),cpm(ra))}.`:""}</p><table class="mini">${head}<tbody>${tr("All running sellers",cpm(pb),cpm(pa),rs,false)}${tr(`Same ${same.length} sellers in both`,cpm(sb),cpm(sa),rs,false)}${tr("Same sellers without the top 5",cpm(rb),cpm(ra),rs,false)}${tr("Middle seller (median)",mdn(B,"b",cpm),mdn(A,"a",cpm),rs,false)}</tbody></table></div></div>
- ${pay}<p class="note"><b>Not available yet:</b> which step loses buyers (product page, add to cart, checkout) and which stores are set to online only or online default. Both need one new Metabase card.</p>
- <div class="rca">${W.length?`<details class="more"><summary>C2PR clearly worse: ${ct(W.length)}, with what to check</summary><div><p class="muted sm">The fall is too large to be normal ups and downs. "Check first" is a pointer from the ad data, not a proven cause. With this many sellers tested, about ${Math.max(1,Math.round(T.length*.025))} would show up here by chance.</p><div class="scroll"><table><thead><tr><th>Seller</th><th>GM</th><th class="r">C2PR</th><th class="r">Orders</th><th class="r">Clicks</th><th class="r">PNL now</th><th>Check first</th></tr></thead><tbody>${W.map(t=>`<tr>${nmc(t.x)}<td class="r">${f2(c2(t.b))} → <b>${f2(c2(t.a))}</b></td><td class="r">${t.b[3]} → ${t.a[3]}</td><td class="r">${t.b[2]} → ${t.a[2]}</td><td class="r">${pp(t.x.a[F.pnl])}</td><td>${hint(t)}</td></tr>`).join("")}</tbody></table></div></div></details>`:""}
- ${top.length?`<details class="more"><summary>CPM: the ${top.length} accounts that cost the most extra</summary><div><p class="muted sm">Extra cost = the rise in the seller's own CPM × impressions now.</p><div class="scroll"><table><thead><tr><th>Seller</th><th>GM</th><th class="r">CPM</th><th class="r">Extra cost</th><th class="r">Meta spend now</th></tr></thead><tbody>${top.map(t=>`<tr>${nmc(t.x)}<td class="r">${rs(cpm(t.b))} → <b>${rs(cpm(t.a))}</b></td><td class="r">${rs(t.e)}</td><td class="r">${rs(t.a[0])}</td></tr>`).join("")}</tbody></table></div></div></details>`:""}</div></section>`}
-const goWk=(M,k)=>{const a=M.c.a,m=isDay(a)?addD(a,-6):addD(wkEnd(a),-6),x=new Date(m+"T00:00:00Z");x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7)-7*k);const s=x.toISOString().slice(0,10);const th=new Date(addD(s,3)+"T00:00:00Z"),wn=Math.ceil(((th-Date.UTC(th.getUTCFullYear(),0,1))/864e5+1)/7);const two=k===0&&isDay(a)&&addD(s,6)<a;   // a mid-week window also holds sellers who went live after its first Sunday
- return `<b>W${String(wn).padStart(2,"0")}</b>${two?" or later":""} · ${dm(s)} – ${dm(two?a:addD(s,6))}`};   // ISO week of its Thursday
+/* ---------- tables with their own CSV ---------- */
+let TB={},TIPS=[];const tip=h=>{TIPS.push(h);return `data-t="${TIPS.length-1}"`};
+const strip=h=>{const e=document.createElement("i");e.innerHTML=String(h).replace(/<br>/g,"; ");return e.textContent.replace(/\s+/g," ").trim()};
+/* cols: [header, right?]; rows: {c:[cell html or [html, csv value]], attr, cls, after} */
+function tbl(id,title,cols,rows,csvAs){TB[id]=csvAs||{t:title,h:cols.map(c=>strip(c[0])||"Effect"),r:()=>rows.filter(r=>!r.nocsv).map(r=>r.c.map(c=>Array.isArray(c)?c[1]:strip(c)))};
+ return `<div class="scroll"><table><thead><tr>${cols.map(c=>`<th${c[1]?' class="r"':""}>${c[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr ${r.cls?`class="${r.cls}"`:""} ${r.attr||""}>${r.c.map((c,i)=>`<td${cols[i][1]?' class="r"':""}>${Array.isArray(c)?c[0]:c}</td>`).join("")}</tr>${r.after?`<tr><td colspan="${cols.length}"><div class="inner">${r.after}</div></td></tr>`:""}`).join("")||`<tr><td colspan="${cols.length}">No sellers here.</td></tr>`}</tbody></table></div><div class="dlr"><button data-dl="${id}">Download CSV</button></div>`}
+const who=s=>`<b>${esc(s.n||"No name")}</b><br><span class="sid">${s.id}</span>`,gmc=s=>`${esc(s.gm)}<br><span class="muted">${esc(s.gc)}</span>`;
+function sellerCsv(t,v,bn){return {t,h:["Seller ID","Seller name","GM","GC","Go-live age","PNL before %","PNL now %","Healthy now","Main problem","Reason","How close","Change needed","Spend","Orders","Spend/GMV %","CPM","CTR %","C2PR %","AOV","Cancellations %","RTO %","COGS %","Last TS","Actions"],
+ r:()=>v.map(x=>{const r=x.a||x.b,h=ok(x.a),c=x.a&&!h?x.c2||cause(x.a,bn):x.c||{},q=n=>r[F[n]]==null?"":+r[F[n]].toFixed(2);return [x.s.id,x.s.n,x.s.gm,x.s.gc,ageL(ageK(r[F.age])),x.b?x.b[F.pnl]??"No sales":"Not running",x.a?x.a[F.pnl]??"No sales":"Not running",x.a?h?"Yes":"No":"",c.l2?L2[c.l2]:"",c.l3?L3[c.l3]:"",x.a&&!h?TIER[tier(x.a)]:"",x.a&&!h?strip(fixText({r:x.a,t:tier(x.a)},bn)):"",r[F.sp],r[F.ord],q("sg"),q("cpm"),q("ctr"),q("c2"),q("aov"),q("can"),q("rto"),q("cogs"),x.s.ts&&x.s.ts[0]||"",x.a&&!h?acts({r:x.a},bn).map((z,i)=>`${i+1}. ${strip(z)}`).join(" "):""]})}}
+/* small seller list shown inside an opened row */
+function few(id,t,v,bn){const w=v.slice(0,30);return tbl(id,t,[["Seller"],["GM / GC"],["PNL before",1],["PNL now",1],["Reason"],["What changed"]],w.map(x=>({c:[who(x.s),gmc(x.s),x.b?pp(x.b[F.pnl]):"Not running",x.a?`<b>${pp(x.a[F.pnl])}</b>`:"Not running",x.c||x.c2?causeN(x.c||x.c2):"–",x.a&&x.b?diff(x):x.a?`${rs(x.a[F.sp])} spent, ${ct(x.a[F.ord],"order")}`:"–"]})),sellerCsv(t,v,bn))+(v.length>30?`<p class="muted sm">Showing 30 of ${v.length}. The CSV has all.</p>`:"")}
+const KM={sg:[F.sg,"Spend/GMV",pc],rto:[F.rto,"RTO",pc],can:[F.can,"Cancellations",pc],cogs:[F.cogs,"COGS",pc],log:[F.log,"Logistics per order",rs],cpm:[F.cpm,"CPM",rs],ctr:[F.ctr,"CTR",p2],c2:[F.c2,"C2PR",p2],aov:[F.aov,"AOV",rs]};
+const diff=x=>{const c=x.c||x.c2||{},k=[c.l2,c.l3].filter(q=>KM[q]);return k.map(q=>`${KM[q][1]} ${KM[q][2](x.b[KM[q][0]])} → ${KM[q][2](x.a[KM[q][0]])}`).join("<br>")||`Orders ${x.b[F.ord]} → ${x.a[F.ord]}`};
+const hbar=(v,max)=>{const w=Math.min(50,50*Math.abs(v)/(max||1));return `<div class="hbar"><i style="${v<0?"right:50%":"left:50%"};width:${w}%;background:var(--${v<0?"bad":"good"})"></i></div>`};
 
-/* the same groups split by go-live batch. A batch is the same sellers in both periods, so rows and columns add up exactly */
-function batchOf(x,M){if(!x.s.gl)return x.a?ageK(x.a[F.age]):-1;const a=M.c.a,e=isDay(a)?addD(a,-6):addD(wkEnd(a),-6);return ageK(Math.max(0,Math.floor((new Date(e)-new Date(addD(wkEnd(x.s.gl),-6)))/6048e5)))}
-function vBatch(M){const C=[["Dropped",x=>x.g==="drop"],["Recovered",x=>x.g==="rec"],["Started, healthy",x=>x.g==="inH"],["Started, not healthy",x=>x.g==="inU"],["Hit and left 0-1k",x=>hitOut(x,M.c)],["Stopped, was healthy",x=>x.g==="outH"&&!hitOut(x,M.c)],["Stopped, was not healthy",x=>x.g==="outU"&&!hitOut(x,M.c)],["No change",x=>x.g==="HH"||x.g==="UU"]];
- const g=group(M.m,x=>batchOf(x,M)),ks=[...g.keys()].sort((a,b)=>(a<0?99:a)-(b<0?99:b)),mx=Math.max(...ks.map(k=>Math.abs(sum(g.get(k),x=>x.v))),.1),known=ks.filter(k=>k>=0).map(k=>[k,sum(g.get(k),x=>x.v)]).sort((a,b)=>a[1]-b[1]),lo=known[0],hi=known[known.length-1],nmB=k=>k<0?"Unknown":k>12?"Earlier batches":goWk(M,k).split(" · ")[0].replace(/<.?b>/g,"");
- const cell=v=>v.length?`<td class="r">${v.length}<br><span class="sm">${pts(sum(v,x=>x.v))}</span></td>`:'<td class="r muted">–</td>',row_=(v,t)=>`<td class="r">${v.filter(x=>x.b&&ok(x.b)).length} / ${v.filter(x=>x.b).length}</td><td class="r">${v.filter(x=>x.a&&ok(x.a)).length} / ${v.filter(x=>x.a).length}</td>${C.map(c=>cell(v.filter(c[1]))).join("")}`,eff=v=>`<td class="r"><b>${pts(sum(v,x=>x.v))}</b></td>`;
- return `<section class="card" id="batch"><h2>Which go-live cohorts moved the number</h2><p class="say">${[lo&&lo[1]<-.05&&`Pulled down most by <b>${nmB(lo[0])}</b> (${pts(lo[1])} pts).`,hi&&hi[1]>.05&&`Lifted most by <b>${nmB(hi[0])}</b> (${pts(hi[1])} pts).`].filter(Boolean).join(" ")}</p><p class="muted sm">Each row follows the same batch of sellers in both periods. Each cell shows sellers, then their effect in pts. Rows and columns add up to ${pts(M.d)} pts. Click a row to list its unhealthy sellers.</p>
- <div class="scroll"><table class="bt"><thead><tr><th>Went live</th><th class="r">Age<br>now</th><th class="r">BH effect,<br>pts</th><th></th><th class="r">Healthy /<br>running before</th><th class="r">Healthy /<br>running now</th>${C.map(c=>`<th class="r">${c[0].replace(", ",",<br>").replace("and left","and<br>left")}</th>`).join("")}</tr></thead><tbody>
- ${ks.map(k=>{const v=g.get(k);return `<tr class="click" data-age="${k}" tabindex="0"><td style="white-space:nowrap">${k<0?"Unknown":k>12?"<b>Earlier</b>":goWk(M,k).replace(" · ","<br>")}</td><td class="r">${ageL(k)}</td>${eff(v)}<td>${hbar(sum(v,x=>x.v),mx)}</td>${row_(v)}</tr>`}).join("")}
- <tr class="tot"><td><b>Total</b></td><td></td>${eff(M.m)}<td></td>${row_(M.m)}</tr></tbody></table></div><p class="muted sm">The Go-live cohorts tab compares sellers of the same age instead (for example W2 now against W2 before), so its points differ.</p></section>`}
-function vRca(M){const G={drop:`Dropped: healthy → ${LN[S.ln].bad}`,rec:"Recovered: now healthy",inH:"Started running, healthy",inU:"Started running, not healthy",hit:"Hit and left 0-1k",outH:"Stopped running, was healthy",outU:"Stopped running, was not healthy",HH:"Stayed healthy",UU:"Stayed not healthy"};
- const g=group(M.m,x=>hitOut(x,M.c)?"hit":x.g),max=Math.max(...Object.keys(G).map(k=>Math.abs(sum(g.get(k)||[],x=>x.v))),.1);
- const fl=M.m.filter(x=>x.c),cg=[...group(fl,x=>x.c.l2)].sort((a,b)=>sum(a[1],x=>x.v)-sum(b[1],x=>x.v)),cm=Math.max(...cg.map(x=>Math.abs(sum(x[1],y=>y.v))),.1);
- const cr=(name,v,cls,at)=>`<tr class="${cls} click" ${at} tabindex="0"><td>${name}</td><td class="r">${v.filter(x=>x.g==="drop").length}</td><td class="r">${v.filter(x=>x.g==="rec").length}</td><td class="r">${pts(sum(v,x=>x.v))}</td><td>${hbar(sum(v,x=>x.v),cm)}</td></tr>`;
- const fun=[["Spend/GMV",F.sg,pc,1],["CPM",F.cpm,rs,1],["CTR",F.ctr,v=>v==null?"–":v.toFixed(2)+"%",0],["C2PR",F.c2,v=>v==null?"–":v.toFixed(2)+"%",0],["AOV",F.aov,rs,0],["RTO",F.rto,pc,1],["Cancellations",F.can,pc,1],["COGS",F.cogs,pc,1],["Logistics per order",F.log,rs,1]];
- const A=M.m.filter(x=>x.a).map(x=>x.a),B=M.m.filter(x=>x.b).map(x=>x.b),bn=bench(M.c.a);
- return `<section class="card"><h2>${pl(M.c.a)} vs ${pl(M.c.b)}</h2><p class="say">Bucket health (${LN[S.ln].n}): ${pc(M.B.v)} → <b>${pc(M.A.v)}</b> (${pts(M.d)} pts).</p></section>
- <div class="grid2"><section class="card"><h2>Why sellers switched</h2><p class="muted sm">Each dropped or recovered seller is put under the one thing that moved their PNL most against their own earlier period. Click a row to list the accounts.</p>
- <div class="scroll"><table><thead><tr><th>Problem → reason</th><th class="r">Dropped</th><th class="r">Recovered</th><th class="r">BH effect, pts</th><th></th></tr></thead><tbody>
- ${cg.map(([k,v])=>cr(`<b>${L2[k]}</b>`,v,"",`data-cause="${k}"`)+[...group(v.filter(x=>x.c.l3),x=>x.c.l3)].sort((a,b)=>b[1].length-a[1].length).map(([q,z])=>cr(L3[q],z,"l3",`data-cause="${k}/${q}"`)).join("")).join("")||'<tr><td colspan="5">No seller switched.</td></tr>'}</tbody></table></div>
- ${D.hasRtoFunnel?"":'<p class="muted sm">RTO is not split into O2S / S2A, because no current Metabase export has that data.</p>'}</section>
- <section class="card"><h2>Which sellers moved the number</h2><p class="muted sm">Rows add up to the total change of ${pts(M.d)} pts.</p><div class="scroll"><table><thead><tr><th>Group</th><th class="r">Sellers</th><th class="r">BH effect, pts</th><th></th></tr></thead><tbody>
- ${Object.keys(G).map(k=>{const v=g.get(k)||[];return `<tr><td>${G[k]}</td><td class="r">${v.length}</td><td class="r">${pts(sum(v,x=>x.v))}</td><td>${hbar(sum(v,x=>x.v),max)}</td></tr>`}).join("")}</tbody></table></div>
- <p class="muted sm">“Stayed” rows are not zero when the number of running sellers changes, because each seller then weighs more or less.</p></section></div>
- ${vBatch(M)}
- <section class="card"><h2>Metrics behind it (median seller)</h2><div class="scroll"><table><thead><tr><th>Metric</th><th class="r">${pl(M.c.b)}</th><th class="r">${pl(M.c.a)}</th><th class="r">Change</th><th class="r">Healthy sellers now</th><th class="r">Not healthy now</th></tr></thead><tbody>
- ${fun.map(([l,k,f,bad])=>{const a=med(A.map(r=>r[k])),b=med(B.map(r=>r[k])),q=a!=null&&b?100*(a/b-1):null;return `<tr><td>${l}</td><td class="r">${f(b)}</td><td class="r">${f(a)}</td><td class="r"><span class="${q==null||Math.abs(q)<1?"muted":(q>0)==!!bad?"dn":"up"}">${q==null?"–":(q>0?"+":q<0?"−":"")+Math.abs(q).toFixed(0)+"%"}</span></td><td class="r">${f(bn[k])}</td><td class="r">${f(med(A.filter(r=>!ok(r)).map(r=>r[k])))}</td></tr>`}).join("")}</tbody></table></div></section>
- ${who(M)}${dayFun()}`}
+/* ---------- the page ---------- */
+let COPY="";
+function build(){TB={};TIPS=[];const M=moves(),{A,B}=M,bn=bench(M.MA),an=nm(S.a),bnm=nm(S.b),sc=S.gc||S.gm?` for ${esc(S.gc||S.gm)}`:"";
+ if(!A.n||!B.n)return {h:`<div class="card">No 0-1k seller spent enough in ${!A.n?nmL(S.a):nmL(S.b)}${sc}. Pick other dates or clear the GM and GC filters.</div>`};
+ const dr=M.by("drop"),re=M.by("rec"),inn=M.by("in"),hit=M.by("hit"),out=M.by("out"),same=M.by("same"),H=v=>v.filter(x=>ok(x.a||x.b)).length,V=v=>sum(v,x=>x.v);
+ const bad=M.m.filter(x=>x.a&&!ok(x.a)).map(x=>({...x,c2:cause(x.a,bn),t:tier(x.a)})),nos=bad.filter(x=>x.a[F.pnl]==null),T=[0,1,2,3].map(t=>bad.filter(x=>x.t===t));
+ const I=ideal(M.MA),IN=S.ln?"Best week so far":"Ideal",gap=Math.max(0,Math.ceil(I/100*A.n-1e-9)-A.h),flat=Math.abs(M.d)<=1,d1=Math.abs(M.d).toFixed(1);
+ const verdict=flat?`stayed about flat (${M.d>=0?"+":"−"}${d1} points)`:M.d<0?`dropped ${d1} points`:`improved ${d1} points`;
+ const cause1=byCause(dr,x=>x.c)[0],causeR=byCause(re,x=>x.c)[0],badC=byCause(bad,x=>x.c2);
+ const newG=inn.filter(x=>x.s.gl&&x.s.gl>=isoWk(S.b[0])).length;
+ /* same-age check: only for the two newest full weeks, where RTO is still coming in */
+ const wa=wkOf(S.a),wb=wkOf(S.b),dy=Object.keys(D.settle).sort().pop(),pv=D.settle[addD(dy,-7)],age=dif(S.a[1],D.generated.slice(0,10)),z=!S.gm&&!S.gc&&wa&&wb&&wb===D.weeks[D.weeks.indexOf(wa)-1]&&pv&&pv[wb];
+ const young=age<9?`RTO for ${an} is still coming in, so this number can still fall. After their first days, W48 to W51 moved by between +1 and −4 points.${z?` On the same day last week, ${bnm} showed ${pc(100*z[1+S.ln]/z[0])}.`:""}`:"";
+ const li=[];
+ li.push(`<b>${ct(dr.length)} dropped</b> below the line and <b>${n0(re.length)} came back</b>. Together that moved bucket health ${pts(V(dr)+V(re))} points.`);
+ if(cause1)li.push(`Main reason sellers dropped: <b>${why1(dr)}</b>.${causeR?` Main reason they came back: ${why1(re)}.`:""}`);
+ if(inn.length)li.push(`<b>${ct(inn.length)} started or restarted</b> spending, and only ${H(inn)} (${pc(100*H(inn)/inn.length)}) are healthy.`);
+ if(hit.length)li.push(`<b>${ct(hit.length)} hit and left 0-1k</b>, ${H(hit)} of them healthy. That is good, but it moves bucket health ${pts(V(hit))} points.`);
+ if(badC[0])li.push(`Of the ${n0(bad.length)} unhealthy sellers now, the biggest problem is <b>${L2[badC[0].k]}</b> (${badC[0].z.length})${badC[1]?`, then ${L2[badC[1].k]} (${badC[1].z.length})`:""}.`);
+ if(gap)li.push(`To reach the ${S.ln?"best week":"ideal"} of ${pc(I)} you need <b>${n0(gap)} more healthy sellers</b>. ${T[0].length+T[1].length} are close to the line or one fix away.`);
+ const s1=`<section class="card" id="what"><div class="muted sm">${nmL(S.a)} compared with ${nmL(S.b)}${sc}</div><p class="head">Bucket health ${verdict}</p>
+ <div class="ans"><div class="nums"><div class="big"><span class="muted sm">${an}</span><b>${pc(A.v)}</b><span class="sm">${n0(A.h)} of ${n0(A.n)} sellers</span></div><div><span class="muted sm">${bnm}</span><b>${pc(B.v)}</b><span class="sm">${n0(B.h)} of ${n0(B.n)}</span></div><div><span class="muted sm">${IN}</span><b>${pc(I)}</b><span class="sm">${gap?`${n0(gap)} sellers short`:"Reached"}</span></div></div>
+ <ul class="pts">${li.map(x=>`<li>${x}</li>`).join("")}</ul></div>
+ <p class="muted sm" style="margin-top:14px">Bucket health = 0-1k sellers with ${LN[S.ln].n} ÷ all 0-1k sellers spending ₹3,000 or more a week.</p>${young?`<div class="warn sm">${young}</div>`:""}${M.act?"":`<div class="warn sm">These dates are not two full Monday to Sunday weeks, so PNL is estimated. Spend, orders and GMV are real for each day; RTO, cancellations and COGS come from each seller's weekly data.${len(S.a)<7||len(S.b)<7?" With fewer than 7 days, most sellers have few orders, so treat this as rough.":""}</div>`}</section>`;
+ const FL=[["drop","Dropped below the line",dr,"Healthy before, not healthy now"],["rec","Came back above the line",re,"Not healthy before, healthy now"],["in","Started or restarted spending",inn,`${H(inn)} of ${inn.length} healthy. ${newG} are new go-lives`],["hit","Hit and left 0-1k",hit,`${H(hit)} of ${hit.length} were healthy`],["out","Stopped, or went under ₹3,000 a week",out,`${H(out)} of ${out.length} were healthy. Losing unhealthy sellers lifts the number`],["same","Stayed as they were",same,"Small effect, because the number of running sellers changed"]],mx=Math.max(...FL.map(f=>Math.abs(V(f[2]))),.1);
+ const s2=`<section class="card" id="why"><h2>1. Why bucket health moved</h2><p>From ${pc(B.v)} to ${pc(A.v)}, split by what happened to each seller. The points add up to the total change. Click a row to see the sellers.</p>
+ ${tbl("why","Why bucket health moved",[["What happened"],["Sellers",1],["Effect"],["Points",1],["What it means"]],FL.map(([k,l,v,t])=>({cls:"click",attr:`data-open="f:${k}" tabindex="0" aria-expanded="${S.open==="f:"+k}"`,c:[`<span class="car"><b>${l}</b></span>`,n0(v.length),[hbar(V(v),mx),""],[pts(V(v)),V(v).toFixed(2)],t],after:S.open==="f:"+k?few("open",l,[...v].sort((x,y)=>x.v-y.v),bn):""})).concat({cls:"tot",c:["Total change","","",[pts(M.d),M.d.toFixed(2)],""]}))}</section>`;
+ /* root causes: L1 problem, L2 reason, sellers */
+ const inC=(x,k,q)=>x.l2===k&&(!q||x.l3===q),keys=[];for(const g of badC){keys.push([g.k]);for(const u of g.sub)keys.push([g.k,u.q])}for(const g of byCause([...dr,...re],x=>x.c)){if(!keys.some(x=>x[0]===g.k&&!x[1]))keys.push([g.k])}
+ const hv=k=>KM[k]?`${KM[k][2](med(bad.filter(x=>x.c2.l2===k||x.c2.l3===k).map(x=>x.a[KM[k][0]])))} <span class="muted">vs ${KM[k][2](bn[KM[k][0]])}</span>`:"–";
+ const rc=keys.map(([k,q])=>{const id="c:"+k+(q?"/"+q:""),f=c=>inC(c,k,q),d=dr.filter(x=>f(x.c)),u=bad.filter(x=>f(x.c2)),op=S.open===id;return {cls:"click"+(q?" sub":""),attr:`data-open="${id}" tabindex="0" aria-expanded="${op}"`,c:[[`<span class="car">${q?L3[q]:`<b>${L2[k]}</b>`}</span>`,q?`${L2[k]}: ${L3[q]}`:L2[k]],d.length||"–",re.filter(x=>f(x.c)).length||"–",u.length||"–",hv(q||k),FIX[q?k+"/"+q:k]||(k==="none"||k==="sg"?"See the reasons below":"Review the account")],after:op?(d.length?`<b>Dropped because of this</b>${few("openD","Dropped: "+(q?L3[q]:L2[k]),d,bn)}`:"")+(u.length?`<b>All unhealthy sellers with this problem</b>${few("open","Unhealthy: "+(q?L3[q]:L2[k]),[...u].sort((x,y)=>x.t-y.t||(y.a[F.pnl]??-9e9)-(x.a[F.pnl]??-9e9)),bn)}`:""):""}});
+ const run=[...M.MA].filter(([s])=>own(s)).map(x=>x[1]),runB=M.m.filter(x=>x.b).map(x=>x.b);
+ const ME=[["Spend/GMV",F.sg,pc,-1],["CPM",F.cpm,rs,-1],["CTR",F.ctr,p2,1],["C2PR",F.c2,p2,1],["AOV",F.aov,rs,1],["Cancellations",F.can,pc,-1],["RTO",F.rto,pc,-1],["COGS",F.cogs,pc,-1],["Logistics per order",F.log,rs,-1]].map(([l,i,f,g])=>{const a=med(run.map(r=>r[i])),b=med(runB.map(r=>r[i])),h=bn[i],c=b?100*(a/b-1):0,x=Math.abs(c)<5?0:c*g>0?1:-1;return {c:[`<b>${l}</b>`,f(b),`<b>${f(a)}</b>`,[`${c>=0?"+":"−"}${Math.abs(c).toFixed(0)}%`,c.toFixed(1)],x?`<span class="pill ${x>0?"g":"b"}">${x>0?"Better":"Worse"}</span>`:'<span class="pill n">About same</span>',f(h)],x,l}});
+ const wor=ME.filter(m=>m.x<0).map(m=>m.l),bet=ME.filter(m=>m.x>0).map(m=>m.l);
+ const s3=`<section class="card" id="rca"><h2>2. Root cause</h2><h3>Which numbers got worse</h3><p>Middle (median) running seller. ${wor.length?`Worse: <b>${wor.join(", ")}</b>. `:"Nothing got clearly worse. "}${bet.length?`Better: ${bet.join(", ")}.`:""}</p>
+ ${tbl("met","Which numbers got worse",[["Number"],[bnm,1],[an,1],["Change",1],["Result"],["Healthy sellers now",1]],ME)}
+ <h3>What is wrong, seller by seller</h3><p>Each seller has one main problem: for dropped sellers, what changed most; for unhealthy sellers, the biggest gap to healthy sellers. Click a row to see who they are.</p>
+ ${tbl("rc","Root cause by problem",[["Problem and reason"],["Dropped",1],["Came back",1],["Unhealthy now",1],["These sellers vs healthy",1],["Fix"]],rc)}</section>`;
+ /* where: go-live age and GM */
+ const split2=f=>[...group(M.m,f)].map(([k,v])=>{const a=v.filter(x=>x.a),b=v.filter(x=>x.b);return {k,v,a:a.length,ah:H(a),b:b.length,bh:b.filter(x=>ok(x.b)).length,p:V(v),d:v.filter(x=>x.g==="drop").length,r:v.filter(x=>x.g==="rec").length,q:bad.filter(x=>f(x)===k&&x.t<2).length,bad:bad.filter(x=>f(x)===k)}});
+ const ck=split2(x=>ageK((x.a||x.b)[F.age])).sort((x,y)=>(x.k<0?99:x.k)-(y.k<0?99:y.k)),pct=(h,n)=>n?pc(100*h/n):"–";
+ const co=ck.map(g=>{const i=idealOf(g.k),sh=Math.max(0,Math.round(i/100*g.a)-g.ah),c=byCause(g.bad,x=>x.c2)[0],id="a:"+g.k;return {sh,k:g.k,cls:"click",attr:`data-open="${id}" tabindex="0" aria-expanded="${S.open===id}"`,c:[`<span class="car"><b>${ageL(g.k)}</b></span>`,g.a,g.ah,pct(g.bh,g.b),`<b>${pct(g.ah,g.a)}</b>`,...(S.ln?[]:[i+"%",sh||"–"]),[pts(g.p),g.p.toFixed(2)],c?`${L2[c.k]} (${c.z.length} of ${g.bad.length})`:"–"],after:S.open===id?few("open",`Unhealthy, go-live age ${ageL(g.k)}`,g.bad.sort((x,y)=>x.t-y.t||(y.a[F.pnl]??-9e9)-(x.a[F.pnl]??-9e9)),bn):""}});
+ const bg=[...co].sort((x,y)=>y.sh-x.sh).slice(0,3).filter(x=>x.sh),gk=split2(x=>x.s.gm).filter(g=>g.a).sort((x,y)=>x.p-y.p);
+ const s4=`<section class="card" id="where"><h2>3. Where the problem is</h2><h3>By go-live age</h3><p>W0 = went live in that week, W1 = one week later, and so on.${!S.ln&&bg.length?` The biggest gaps to ideal are in <b>${bg.map(x=>`${ageL(x.k)} (${x.sh} sellers)`).join(", ")}</b>.`:""}</p>
+ ${tbl("age","By go-live age",[["Go-live age"],["Running",1],["Healthy",1],[bnm,1],[an,1],...(S.ln?[]:[["Ideal",1],["Healthy sellers short",1]]),["Points moved",1],["Main problem now"]],co)}
+ ${S.gm?"":`<h3>By GM</h3><p>One GM has about 40 to 60 running sellers, so 1 seller changes their bucket health by about 2 points. Click a GM to see only their data.</p>${tbl("gm","By GM",[["GM"],["Running",1],["Healthy",1],[bnm,1],[an,1],["Points moved",1],["Dropped",1],["Came back",1],["Close or one fix away",1]],gk.map(g=>({cls:"click",attr:`data-gm="${esc(g.k)}" tabindex="0"`,c:[`<b>${esc(g.k)}</b>`,g.a,g.ah,pct(g.bh,g.b),`<b>${pct(g.ah,g.a)}</b>`,[pts(g.p),g.p.toFixed(2)],g.d,g.r,g.q]})))}`}</section>`;
+ /* the way to ideal */
+ const st=[[`Now`,A.h],[`1. Bring back the ${T[0].length} close to the line`,A.h+T[0].length],[`2. Fix one thing on ${T[1].length} more`,A.h+T[0].length+T[1].length]],top=Math.max(I,...st.map(x=>100*x[1]/A.n))*1.12,af=100*st[2][1]/A.n,left=Math.max(0,gap-T[0].length-T[1].length);
+ const quick=[...T[0],...T[1]].sort((x,y)=>(y.a[F.nc]>=10)-(x.a[F.nc]>=10)||x.t-y.t||y.a[F.pnl]-x.a[F.pnl]);
+ const pl=badC.flatMap(g=>(g.sub.length&&(g.k==="sg"||g.k==="none")?g.sub.map(u=>[g.k+"/"+u.q,u.z]):[[g.k,g.z]])).sort((x,y)=>y[1].filter(q=>q.t<2).length-x[1].filter(q=>q.t<2).length||y[1].length-x[1].length);
+ const s5=`<section class="card" id="ideal"><h2>4. How to reach the ${S.ln?"best week":"ideal"}</h2><p>${gap?`${pc(A.v)} now, ${pc(I)} ${S.ln?"best week":"ideal"}: <b>${n0(gap)} more healthy sellers</b> needed.`:`${pc(A.v)} is already at or above ${pc(I)}.`}</p>
+ <div class="road">${st.map(([l,h])=>`<div>${l}</div><div class="tr"><i style="width:${100*h/A.n/top*100}%;opacity:.35"></i><b>${pc(100*h/A.n)} <span class="muted" style="font-weight:400">${n0(h)} healthy</span></b><u style="left:${I/top*100}%"></u></div>`).join("")}<div>${IN}</div><div class="muted">${pc(I)} (dashed line)</div></div>
+ <p class="sm" style="margin-top:12px">${gap?left?`Steps 1 and 2 reach at most <b>${pc(af)}</b>. The other ${n0(left)} must come from new sellers starting healthy and from the ${nos.length} sellers with no delivered sales.`:`Steps 1 and 2 are enough if ${n0(gap)} of these ${quick.length} sellers recover.`:""} These are the best case: in this comparison ${ct(re.length)} came back and ${n0(dr.length)} dropped, so stopping new drops matters as much.</p>
+ <h3>What to do, by problem</h3>${tbl("plan","What to do by problem",[["Problem"],["Unhealthy sellers",1],["Close or one fix away",1],["Action"]],pl.map(([k,v])=>{const [i,j]=k.split("/");return {c:[`<b>${L2[i]}</b>${j?`<br><span class="muted">${L3[j]}</span>`:""}`,v.length,v.filter(x=>x.t<2).length||"–",FIX[k]||FIX[i]||"Review the account"]}}))}
+ <h3>Start with these sellers</h3><p>${quick.length} sellers can recover with a small change. Those with 10 or more orders come first, because their PNL is more reliable.</p>
+ ${tbl("quick","Start with these sellers",[["Seller"],["GM / GC"],["PNL now",1],["Orders",1],["Main problem"],["Change needed"],["Last TS"]],quick.slice(0,S.lim2).map(x=>({c:[who(x.s),gmc(x.s),`<b>${pp(x.a[F.pnl])}</b>`,x.a[F.ord],causeN(x.c2),fixText({r:x.a,t:x.t},bn),lts(x.s)]})),sellerCsv("Start with these sellers",quick,bn))}${quick.length>S.lim2?`<button data-more="lim2">Show all ${quick.length}</button>`:""}</section>`;
+ /* week by week */
+ const W=D.weeks.map(w=>({w,m:per(week(w),true)})),wr=[];for(let i=W.length-1;i>0;i--){const a=week(W[i].w),b=week(W[i-1].w),X=moves(a,b),on=wa===W[i].w&&wb===W[i-1].w;if(!X.A.n)continue;const n=X.by("in");wr.push({cls:"click",attr:`data-week="w${W.length-1-i}" tabindex="0"${on?' style="background:var(--soft)"':""}`,c:[[`<b>W${W[i].w.slice(4)}</b><br><span class="muted">${span(a)}</span>`,`W${W[i].w.slice(4)} (${span(a)})`],`<b>${pc(X.A.v)}</b>`,X.B.n?[pts(X.d),X.d.toFixed(2)]:"–",`${X.A.h} / ${X.A.n}`,X.by("drop").length,X.by("rec").length,`${n.filter(x=>ok(x.a)).length} / ${n.length}`,X.by("hit").length,why1(X.by("drop")),why1(X.by("rec"))]})}
+ const s6=`<section class="card" id="weeks"><h2>5. Week by week</h2>${line(W.map(({w,m})=>{const c=cnt(m);return {l:"W"+w.slice(4),v:c.v,t:`<b>W${w.slice(4)}</b> ${span(week(w))}<br>${pc(c.v)}, ${c.h} of ${c.n} sellers`}}),{ref:I,refL:S.ln?"Best":"Ideal",label:"Weekly bucket health"})}<p>Click a week to see its full RCA above.</p>
+ ${tbl("wk","Week by week",[["Week"],["Bucket health",1],["Change",1],["Healthy / running",1],["Dropped",1],["Came back",1],["Started healthy / started",1],["Hit",1],["Main reason for drops"],["Main reason for recovery"]],wr)}</section>`;
+ /* all sellers */
+ const qs=S.q.trim().toLowerCase(),SH={fix:["Unhealthy sellers",x=>x.a&&!ok(x.a)],drop:["Dropped",x=>x.g==="drop"],rec:["Came back",x=>x.g==="rec"],ok:["Healthy sellers",x=>ok(x.a)],risk:["Healthy but within 10 points of the line",x=>ok(x.a)&&x.a[F.pnl]<LN[S.ln].t+10],all:["All running sellers",x=>x.a]};
+ const bm=new Map(bad.map(x=>[x.s,x])),L=M.m.filter(SH[S.show][1]).map(x=>bm.get(x.s)||x).filter(x=>(!qs||x.s.id.includes(qs)||x.s.n.toLowerCase().includes(qs))&&(!S.prob||(x.c2||x.c||{}).l2===S.prob)).sort((x,y)=>(x.t??-1)-(y.t??-1)||(y.a[F.pnl]??-9e9)-(x.a[F.pnl]??-9e9));
+ const s7=`<section class="card" id="sellers"><h2>6. All sellers</h2><div class="bar" style="margin-top:12px"><label class="f">Show<select id="fshow">${Object.entries(SH).map(([k,v])=>`<option value="${k}" ${S.show===k?"selected":""}>${v[0]}</option>`).join("")}</select></label><label class="f">Problem<select id="fprob"><option value="">All</option>${["sg","rto","can","cogs","log","none"].map(k=>`<option value="${k}" ${S.prob===k?"selected":""}>${L2[k]}</option>`).join("")}</select></label><label class="f">Seller name or ID<input id="fq" type="search" value="${esc(S.q)}" placeholder="Search and press Enter"></label></div><p>${ct(L.length)}. Click a seller for the actions.</p>
+ ${tbl("all",SH[S.show][0],[["Seller"],["GM / GC"],["Go-live age",1],["PNL before",1],["PNL now",1],["Spend",1],["Orders",1],["Spend/GMV",1],["RTO",1],["Main problem"]],L.slice(0,S.limit).map(x=>{const id="s:"+x.s.id,o=S.open===id;return {cls:"click",attr:`data-open="${id}" tabindex="0" aria-expanded="${o}"`,c:[who(x.s),gmc(x.s),ageL(ageK(x.a[F.age])),x.b?pp(x.b[F.pnl]):"Not running",`<b>${pp(x.a[F.pnl])}</b>`,rs(x.a[F.sp]),x.a[F.ord],pc(x.a[F.sg]),pc(x.a[F.rto]),x.c2?`${causeN(x.c2)}<br><span class="muted">${TIER[x.t]}</span>`:"Healthy"],after:o?`${x.c2?`<b>What to do</b><ol>${acts({r:x.a},bn).map(q=>`<li>${q}</li>`).join("")}</ol>`:"<b>Healthy.</b> Keep the budget steady and watch it."}<p class="sm muted">CPM ${rs(x.a[F.cpm])} · CTR ${p2(x.a[F.ctr])} · C2PR ${p2(x.a[F.c2])} · AOV ${rs(x.a[F.aov])} · Cancellations ${pc(x.a[F.can])} · COGS ${pc(x.a[F.cogs])} · Last TS ${lts(x.s)}</p>`:""}}),sellerCsv(SH[S.show][0],L,bn))}${L.length>S.limit?`<button data-more="limit">Show 100 more (${L.length-S.limit} left)</button>`:""}</section>`;
+ COPY=[`0-1k bucket health, ${nmL(S.a)} vs ${nmL(S.b)}${strip(sc)}`,`Bucket health ${verdict}: ${pc(A.v)} (${A.h} of ${A.n} sellers) vs ${pc(B.v)} (${B.h} of ${B.n}). ${IN}: ${pc(I)}.`,...li.map(x=>"- "+strip(x)),"Plan:",...pl.filter(x=>x[1].some(q=>q.t<2)).slice(0,4).map(([k,v])=>{const [i,j]=k.split("/");return `- ${L2[i]}${j?", "+L3[j]:""}: ${v.filter(q=>q.t<2).length} sellers can recover soonest. ${FIX[k]||FIX[i]}.`}),young].filter(Boolean).join("\n");
+ return {h:s1+s2+s3+s4+s5+s6+s7}}
 
-function dayFun(){if(S.gm||S.gc)return "";const x=D.dayFunnel,n=[["CPM (₹)",rs],["CTR",v=>v.toFixed(2)+"%"],["C2PR",v=>v.toFixed(2)+"%"],["Meta spend / GMV",pc]];
- return `<section class="card"><h2>Daily ad funnel, 0-1k running sellers</h2><p class="muted sm">All sellers added together, single days.</p><div class="dlr">${dlb("daily","Daily ad funnel")}</div><div class="grid2" style="margin-top:8px">${n.map(([l,f],j)=>`<div><h3>${l}</h3>${line(D.days.map((d,i)=>({l:dm(d),v:x[i][j],t:`<b>${dm(d)}</b><br>${l}: ${x[i][j]==null?"–":f(x[i][j])}`})),{h:130,fmt:f,every:5,label:l})}</div>`).join("")}</div></section>`}
-
-function who(M){const t=(ti,f,kind)=>{const g=[...group(M.m,f)].map(([k,v])=>{const a=v.filter(x=>x.a),b=v.filter(x=>x.b);return {k,v:sum(v,x=>x.v),n:a.length,h:a.filter(x=>ok(x.a)).length,pn:b.length,ph:b.filter(x=>ok(x.b)).length,d:v.filter(x=>x.g==="drop").length,r:v.filter(x=>x.g==="rec").length}}).sort((a,b)=>a.v-b.v);
-  const mx=Math.max(...g.map(x=>Math.abs(x.v)),.1),cut=!FULL&&g.length>16?[...g.slice(0,8),null,...g.slice(-8)]:g;
-  return `<section class="card"><h2>${ti}</h2><p class="muted sm">Worst effect first. Click a name to filter the whole page.</p><div class="scroll"><table><thead><tr><th>Name</th><th class="r">BH before</th><th class="r">BH now</th><th class="r">Healthy / running</th><th class="r">Dropped</th><th class="r">Recovered</th><th class="r">Effect, pts</th><th></th></tr></thead><tbody>${cut.map(x=>x?`<tr class="click" data-own="${kind}" data-v="${esc(x.k)}" tabindex="0"><td>${esc(x.k)}</td><td class="r">${x.pn?pc(100*x.ph/x.pn):"–"}</td><td class="r">${x.n?pc(100*x.h/x.n):"–"}</td><td class="r">${x.h} / ${x.n}</td><td class="r">${x.d}</td><td class="r">${x.r}</td><td class="r">${pts(x.v)}</td><td>${hbar(x.v,mx)}</td></tr>`:`<tr><td colspan="8" class="muted">… ${g.length-16} more in between; use the filter above</td></tr>`).join("")}</tbody></table></div></section>`};
- return t("By GM",x=>x.s.gm,"gm")+t("By GC",x=>x.s.gc,"gc")}
-
-function ageRows(M){const ks=[...Array(14).keys(),-1],rowsA=ks.map(k=>{const a=M.m.filter(x=>x.a&&ageK(x.a[F.age])===k),b=M.m.filter(x=>x.b&&ageK(x.b[F.age])===k);if(!a.length&&!b.length)return null;
-  const ra=a.length?a.filter(x=>ok(x.a)).length/a.length:null,rb=b.length?b.filter(x=>ok(x.b)).length/b.length:null,sa=a.length/M.A.n,sb=b.length/M.B.n,R=M.B.v/100;
-  const rate=ra!=null&&rb!=null?100*sa*(ra-rb):0,tot=100*(sa*((ra??0)-R)-sb*((rb??0)-R));return {k,a:a.length,b:b.length,pa:a.filter(x=>ok(x.a)).length,pb:b.filter(x=>ok(x.b)).length,sd:a.filter(x=>x.g==="drop").length,sr:a.filter(x=>x.g==="rec").length,ra,rb,rate,mix:tot-rate,tot}}).filter(Boolean);return rowsA}
-function vAge(M){const rowsA=ageRows(M),mx=Math.max(...rowsA.map(x=>Math.abs(x.tot)),.1);
- const worst=[...rowsA].sort((x,y)=>x.tot-y.tot)[0],top1=[...rowsA].sort((x,y)=>y.tot-x.tot)[0],mt=sum(rowsA,x=>x.mix),rt=sum(rowsA,x=>x.rate);
-const bn=bench(M.c.a),pb=k=>{const g=byCause(M.m.filter(x=>x.a&&!ok(x.a)&&ageK(x.a[F.age])===k).map(x=>({...x,c2:cause(x.a,bn)})),x=>x.c2)[0];return g?`${L2[g.k]}${g.sub[0]?` → ${L3[g.sub[0].q]}`:""} <span class="muted">(${g.z.length})</span>`:"–"};
- const C=[...D.cohorts].reverse(),H=1+S.ln,ages=[...Array(13).keys()],cell=(z,b)=>!z||!z[0]?'<td class="r muted">–</td>':(v=>`<td class="r${z[0]<20?" muted":""}" ${tip(`${z[H]} healthy of ${z[0]} running${z[0]<20?"<br>Fewer than 20 sellers: read with care":""}`)} style="background:color-mix(in srgb,var(--good) ${Math.min(55,v*(S.ln?3:1.3))}%,transparent)">${b?"<b>":""}${v.toFixed(0)}%${b?"</b>":""}<br><span class="sm muted">${z[H]}/${z[0]}</span></td>`)(100*z[H]/z[0]);
- const tot=ages.map(i=>C.reduce((t,c)=>c.c[i]?t.map((q,j)=>q+c.c[i][j]):t,[0,0,0]));
- return `<section class="card"><h2>Which go-live week moved bucket health</h2><p class="say">Largest drag: <b>${ageL(worst.k)}</b> (${pts(worst.tot)} pts). Largest help: <b>${ageL(top1.k)}</b> (${pts(top1.tot)} pts). Overall, ${pts(rt)} pts came from sellers of the same age doing better or worse, and ${pts(mt)} pts from having more or fewer sellers at each age.</p>
- <p class="muted sm">W0 = the week the seller first spent ₹1,000 or more, W1 = the week after, and so on. Click a row to list its accounts.</p>
- <div class="scroll"><table><thead><tr><th>Go-live age</th><th>Went live in week</th><th class="r">Healthy / running before</th><th class="r">Healthy / running now</th><th class="r">BH before</th><th class="r">BH now</th>${S.ln?"":'<th class="r">Ideal</th>'}<th class="r">Dropped</th><th class="r">Recovered</th><th class="r">Performance, pts</th><th class="r">Mix, pts</th><th class="r">Total, pts</th><th>Main problem now (sellers)</th></tr></thead><tbody>
- ${rowsA.map(x=>`<tr class="click" data-age="${x.k}" tabindex="0"><td><b>${ageL(x.k)}</b></td><td style="white-space:nowrap">${x.k>=0&&x.k<13?goWk(M,x.k):x.k<0?"Unknown":"Earlier"}</td><td class="r">${x.pb} / ${x.b}</td><td class="r">${x.pa} / ${x.a}</td><td class="r">${x.rb==null?"–":pc(100*x.rb)}</td><td class="r"><b>${x.ra==null?"–":pc(100*x.ra)}</b></td>${S.ln?"":`<td class="r muted">${x.k<0?"–":D.ideal[x.k]+"%"}</td>`}<td class="r">${x.sd}</td><td class="r">${x.sr}</td><td class="r">${pts(x.rate)}</td><td class="r">${pts(x.mix)}</td><td class="r">${pts(x.tot)}</td><td>${pb(x.k)}</td></tr>`).join("")}</tbody></table></div></section>
- <section class="card"><h2>Go-live cohorts: each batch, week by week</h2><p class="muted sm">Share of running sellers with ${LN[S.ln].n}. Read across to follow one batch as it ages, and down a column to compare batches at the same age. The newest week of each row is still settling. Grey numbers have fewer than 20 sellers.${S.gm||S.gc?" This table always shows all 0-1k sellers, not the GM / GC filter.":""}</p>
- <div class="scroll"><table><thead><tr><th>Went live</th><th class="r">Sellers live</th><th class="r">Spent ₹3,000+ in W0</th>${ages.map(i=>`<th class="r">W${i}</th>`).join("")}</tr></thead><tbody>${C.map(c=>`<tr><td style="white-space:nowrap"><b>${wl(c.w)}</b> <span class="muted">${wr(c.w)}</span></td><td class="r">${c.size}</td><td class="r">${pc(100*c.c[0][0]/c.size)}</td>${ages.map(i=>c.c[i]?cell(c.c[i]):"<td></td>").join("")}</tr>`).join("")}
- <tr><td><b>All ${C.length} batches</b></td><td class="r">${sum(C,c=>c.size)}</td><td class="r">${pc(100*sum(C,c=>c.c[0][0])/sum(C,c=>c.size))}</td>${tot.map(z=>cell(z,1)).join("")}</tr>${S.ln?"":`<tr><td class="muted">Ideal</td><td></td><td></td>${ages.map(i=>`<td class="r muted">${D.ideal[i]}%</td>`).join("")}</tr>`}</tbody></table></div></section>`}
-
-/* ---------- accounts ---------- */
-function need(r){ // what one change alone brings PNL to the selected line
- if(r[F.pnl]==null)return null;const v=vec(r),c=1-v.can/100,t=1-v.rto/100,T=LN[S.ln].t,left=100-v.fee-v.cogs-T-(model({...v})-r[F.pnl]),o={};
- const sg=(left-v.la/t)*c*t/1.18;o.sg=sg>0?sg:null;const rt=1-(1.18*v.sg/c+v.la)/left;o.rto=left>0&&rt>=0?100*rt:null;const cg=v.cogs-(T-r[F.pnl]);o.cogs=cg>0?cg:null;return o}
-function tier(r){if(r[F.pnl]==null)return 3;if(r[F.pnl]>LN[S.ln].t-NEAR)return 0;const n=need(r);return (n.sg&&n.sg>=.7*r[F.sg])||(n.rto!=null&&r[F.rto]-n.rto<=15)?1:2}
-const TIER=["Close: within 15 points","One fix away","Needs 2+ fixes","No delivered sales"];
-function accounts(M){const k=M.c.a,bn=bench(k),q=S.q.trim().toLowerCase(),o=[];
- for(const m of M.m){let r=m.a,g=m.g;if(S.show==="bad"&&(!r||ok(r)))continue;if(S.show==="good"&&!ok(r))continue;if(S.show==="drop"&&g!=="drop")continue;if(S.show==="rec"&&g!=="rec")continue;if(S.show==="flip"&&!m.c)continue;
-  if(!r)continue;if(S.age!==""&&ageK(r[F.age])!==+S.age)continue;if(q&&!(m.s.id.includes(q)||m.s.n.toLowerCase().includes(q)))continue;
-  const sw=S.show!=="bad",c=S.show==="good"?{l2:"ok",l3:""}:sw&&m.c?m.c:cause(r,bn);const key=c.l2+"/"+c.l3;if(S.cause&&S.cause!==c.l2&&S.cause!==key)continue;o.push({...m,r,c2:c,t:tier(r)})}
- return o.sort((x,y)=>S.show==="bad"?x.t-y.t||(y.r[F.pnl]??-9999)-(x.r[F.pnl]??-9999):S.show==="good"?y.r[F.pnl]-x.r[F.pnl]:x.v-y.v)}
-const strip=s=>s.d?`<span class="strip" aria-label="last 14 days">${[...s.d.slice(-14)].map(c=>`<i class="${c==="-"?"":dayOk(c)?"H":"U"}"></i>`).join("")}</span>`:"–";
-const lts=s=>s.ts?`${dm(s.ts[0])} <span class="muted">${s.ts[1]==="m"?"manual":"auto"}</span>`:"–";
-function vAcc(M){const a=accounts(M),cs=new Set();const bn=bench(M.c.a);
- return `<section class="card"><h2>${S.show==="bad"?`Sellers with PNL ${LN[S.ln].bad}`:S.show==="good"?`Healthy sellers: ${LN[S.ln].n}`:S.show==="drop"?"Sellers that dropped":S.show==="rec"?"Sellers that recovered":"Sellers that switched"} · ${pl(M.c.a)}</h2>
- <div class="bar" style="margin-top:10px"><label class="f">Show<select id="fshow">${[["bad",`Not healthy: ${LN[S.ln].bad}`],["good",`Healthy: ${LN[S.ln].n}`],["drop","Dropped vs earlier period"],["rec","Recovered vs earlier period"],["flip","All that switched"]].map(([v,l])=>`<option value="${v}" ${S.show===v?"selected":""}>${l}</option>`).join("")}</select></label>
- <label class="f">Problem<select id="fcause"><option value="">All problems</option>${Object.keys(L2).filter(k=>k!=="ok").map(k=>`<option value="${k}" ${S.cause===k?"selected":""}>${L2[k]}</option>`).join("")}${S.cause.includes("/")?`<option selected value="${S.cause}">${L2[S.cause.split("/")[0]]} → ${L3[S.cause.split("/")[1]]}</option>`:""}</select></label>
- <label class="f">Go-live age<select id="fage"><option value="">All</option>${[...Array(14).keys()].map(k=>`<option value="${k}" ${S.age===String(k)?"selected":""}>${ageL(k)}</option>`).join("")}</select></label>
- <label class="f">Seller name or ID<input id="fq" type="search" value="${esc(S.q)}" placeholder="Search"></label><button id="csv">Download CSV</button></div>
- <p class="muted sm">${a.length} sellers. ${S.show==="bad"?"Problem = the metric furthest behind the median healthy seller, by PNL effect. Easiest to recover first.":S.show==="good"?"Highest PNL first.":"Problem = what moved most against the seller's own earlier period."} Click a row for the full RCA and actions.</p>
- <div class="scroll"><table><thead><tr><th>Seller</th><th>GM / GC</th><th class="r">Age</th><th class="r">PNL before</th><th class="r">PNL now</th><th class="r">Spend</th><th>Problem</th><th class="r">Spend/GMV</th><th class="r">RTO</th><th>Recovery</th><th>Last 14 days</th><th>Last TS</th></tr></thead><tbody>
- ${a.slice(0,S.limit).map(x=>`<tr class="click" data-open="${x.s.id}" tabindex="0" aria-expanded="${S.open===x.s.id}"><td><b>${esc(x.s.n||"No name")}</b><br><span class="sid">${x.s.id}</span></td><td>${esc(x.s.gm)}<br><span class="muted">${esc(x.s.gc)}</span></td><td class="r">${ageL(x.r[F.age])}</td><td class="r">${x.b?pp(x.b[F.pnl]):"Not running"}</td><td class="r"><b>${pp(x.r[F.pnl])}</b></td><td class="r">${rs(x.r[F.sp])}</td><td><b>${L2[x.c2.l2]}</b>${x.c2.l3?`<br><span class="muted">${L3[x.c2.l3]}</span>`:""}</td><td class="r">${pc(x.r[F.sg])}</td><td class="r">${pc(x.r[F.rto])}</td><td>${ok(x.r)?'<span class="pill g">Healthy</span>':`<span class="pill ${x.t<2?"g":"n"}">${TIER[x.t]}</span>`}</td><td>${strip(x.s)}</td><td>${lts(x.s)}</td></tr>${S.open===x.s.id?`<tr><td colspan="12">${detail(x,M,bn)}</td></tr>`:""}`).join("")||'<tr><td colspan="12">No sellers match these filters.</td></tr>'}</tbody></table></div>
- ${a.length>S.limit?`<p><button id="more">Show 100 more (${a.length-S.limit} left)</button></p>`:""}</section>`}
-
-function detail(x,M,bn){const r=x.r,b=x.b,sv=r[F.pnl]!=null&&b&&b[F.pnl]!=null?split(vec(r),vec(b)):null,sh=r[F.pnl]!=null?split(vec(r),vec(bn)):null,n=need(r);
- const T=[["Spend/GMV",F.sg,pc,"sg"],["   CPM",F.cpm,rs],["   CTR",F.ctr,f2],["   C2PR",F.c2,f2],["   AOV",F.aov,rs],["RTO",F.rto,pc,"rto"],["Cancellations",F.can,pc,"can"],["COGS",F.cogs,pc,"cogs"],["Logistics per order",F.log,rs,"la"]];
- const RF=["O2S days","S2A days","First attempt success","RTO without attempt","COD share"];
- return `<div class="detail"><div class="grid2"><div><h3>Full RCA</h3><div class="scroll"><table><thead><tr><th>Metric</th><th class="r">Before</th><th class="r">Now</th><th class="r">PNL effect vs before</th><th class="r">Healthy median</th><th class="r">PNL effect vs healthy</th></tr></thead><tbody>
- ${T.map(([l,k,f,d])=>`<tr class="${d?"":"l3"}"><td>${l.trim()}</td><td class="r">${b?f(b[k]):"–"}</td><td class="r">${f(r[k])}</td><td class="r">${d&&sv?pts(sv[d]):""}</td><td class="r">${f(bn[k])}</td><td class="r">${d&&sh?pts(sh[d]):""}</td></tr>`).join("")}
- ${r[F.rf]?RF.map((l,i)=>`<tr class="l3"><td>${l}</td><td class="r">${b&&b[F.rf]?n1(b[F.rf][i]):"–"}</td><td class="r">${n1(r[F.rf][i])}</td><td></td><td class="r">${bn[F.rf]?n1(bn[F.rf][i]):"–"}</td><td></td></tr>`).join(""):""}</tbody></table></div>
- <p class="sm muted">${r[F.src]?`PNL source: ${esc(r[F.src])}${r[F.src]!=="1880"?` · 1880 PNL ${pp(r[F.p80])}`:""}${r[F.tsd]!=null&&r[F.tsd]!==r[F.pnl]?` · TS dashboard shows ${pp(r[F.tsd])}, which will drop as RTO comes in`:""} · `:""}${r[F.ord]} orders in the period${x.s.pq?` · product quality ${x.s.pq}`:""}${x.s.cat?` · ${esc(x.s.cat)}`:""}${x.s.ad?` · ad account ${esc(x.s.ad)}`:""}${x.s.tsd?" · TS done this week":""}</p></div>
- <div><h3>To reach ${LN[S.ln].n}</h3>${n?`<p style="margin:6px 0">Any one of these alone, with the rest unchanged:</p><ul style="margin:0;padding-left:20px"><li>Spend/GMV ${pc(r[F.sg])} → ${n.sg?`<b>${pc(n.sg)}</b>`:"cannot do it alone"}</li><li>RTO ${pc(r[F.rto])} → ${n.rto!=null?`<b>${pc(n.rto)}</b>`:"cannot do it alone"}</li><li>COGS ${pc(r[F.cogs])} → ${n.cogs?`<b>${pc(n.cogs)}</b>`:"cannot do it alone"}</li></ul>`:'<p style="margin:6px 0">No delivered sales, so there is no PNL to fix yet. Get orders first, profit after.</p>'}
- <h3 style="margin-top:14px">Actions for ${esc(x.s.n||"this seller")}</h3><ol>${acts(x,bn).map(z=>`<li>${z}</li>`).join("")}</ol></div></div></div>`}
-
-const PLAY={
- cpm:(r,b)=>[`CPM is ${rs(r[F.cpm])}; healthy sellers pay about ${rs(b[F.cpm])}. Merge small ad sets and remove narrow interests so Meta has a wider audience.`,"Replace the oldest creatives with 3 new ones. Do not raise budget until CPM comes down."],
- ctr:(r,b)=>[`CTR is ${n1(r[F.ctr])}%; healthy sellers get about ${n1(b[F.ctr])}%. Start 3–4 new creatives on the best-selling product, with product and price clear in the first 3 seconds.`,`Pause ads with CTR below ${n1(b[F.ctr]/2)}% after enough spend, and move that budget to the best ad.`],
- c2:(r,b)=>[`C2PR is ${r[F.c2]==null?"–":r[F.c2].toFixed(2)}%; healthy sellers get about ${b[F.c2]?.toFixed(2)}%. Open the ad link on a phone and place a test order: price, COD, delivery date, coupon, page speed.`,"Compare the advertised product's price with 3 sellers in the market. Add reviews and real photos on that product page."],
- aov:(r,b)=>[`AOV is ${rs(r[F.aov])}; healthy sellers are at ${rs(b[F.aov])}. Add a combo or pack of 2 on the top product, and set the coupon to start just above the current AOV.`],
- sgx:(r,b)=>["Meta metrics do not explain this spend/GMV. Check Google spend and orders for the same days first."],
- rto:(r,b)=>[`RTO is ${pc(r[F.rto])}; healthy sellers are at ${pc(b[F.rto])}. In ads, exclude states whose settled RTO is 10–15 points above this account's average, with at least 10 orders.`,"Confirm COD orders by call or WhatsApp before dispatch, and clear NDRs within 24 hours.","Block COD only on pincodes with proven high RTO. Keep COD on elsewhere, because forcing online payment cuts orders."],
- o2s:(r,b)=>[`O2S is ${n1(r[F.rf]?.[0])} days. Get the seller to pack and hand over within 24 hours, and fix the pickup slot with the KAM.`],
- s2a:(r,b)=>[`S2A is ${n1(r[F.rf]?.[1])} days. Ask logistics to change the courier on the slow lanes.`],
- fa:()=>["First delivery attempts are failing. Call NDR customers the same day and correct address and phone number."],
- na:()=>["Many RTOs have no delivery attempt. Raise these AWBs with the courier through the logistics team."],
- can:(r,b)=>[`Cancellations are ${pc(r[F.can])}; healthy sellers are at ${pc(b[F.can])}. Confirm orders the same day, dispatch within 24 hours and unlist products that are out of stock.`],
- cogs:(r,b,n)=>[`COGS is ${pc(r[F.cogs])}; healthy sellers are at ${pc(b[F.cogs])}. Hold a COGS call with the seller${n&&n.cogs?` and bring cost down to about ${pc(n.cogs)}`:""}. First check that the uploaded cost is correct.`],
- log:(r,b)=>[`Logistics is ${rs(r[F.log])} per order on an AOV of ${rs(r[F.aov])}. Check product weight and dimensions, then add a combo to raise order value.`],
- noord:(r)=>[`${rs(r[F.sp])} was spent with no orders. Place a test order on a phone and check that COD is on and the pincode is serviceable.`,"Stop the ad set with the most spend and no orders. Start one new campaign on the lowest-priced popular product with 3 new creatives.","Work on orders first. Leave margin and COGS until orders come regularly."],
- allcan:()=>["Every order was cancelled. Call the seller and buyers today to find out why: stock, price or late dispatch.","Pause ads on products that cannot ship until this is fixed."],
- allrto:(r)=>[`${r[F.ord]} orders came but none count as delivered. Check pickup and tracking of each order with the seller today.`,"Confirm COD orders by call before dispatch, and clear NDRs within 24 hours."]};
-function acts(x,bn){const r=x.r,n=need(r),o=[];const add=k=>{if(PLAY[k])o.push(...PLAY[k](r,bn,n))};
- if(r[F.pnl]==null){add(noSales(r));return o}
- const s=split(vec(r),vec(bn)),rank=DR.filter(k=>s[k]<-3).sort((a,b)=>s[a]-s[b]).slice(0,2);
- for(const k of rank){if(k==="sg")add(l3sg(r,bn,true).k);else if(k==="rto"){const z=l3rto(r,bn,true);if(PLAY[z])add(z);add("rto")}else add(k==="la"?"log":k)}
- if(!o.length)o.push("Every metric is close to healthy sellers. Watch it daily and keep the budget steady.");return o}
-
-/* ---------- plan ---------- */
-const FIX={"sg/cpm":"Widen audiences, merge small ad sets, refresh creatives","sg/ctr":"3–4 new creatives on the best seller; pause weak ads","sg/c2":"Test order on phone; fix price, COD, delivery date and reviews on the ad's product page","sg/aov":"Combos and pack of 2; coupon just above current AOV","sg/sgx":"Check Google spend and orders","rto":"Exclude high-RTO states, confirm COD orders, clear NDRs in 24 hours, dispatch faster","can":"Same-day confirmation, 24-hour dispatch, unlist out-of-stock products","cogs":"COGS call with the seller; first check the uploaded cost","log":"Correct weight and dimensions; raise order value","none/noord":"Orders first: test checkout, new campaign on a low-priced product","none/allcan":"Call the seller today about stock and dispatch","none/allrto":"Check pickup and tracking of every order"};
-/* the change that takes one seller to the line; sellers needing 2+ fixes show their two biggest gaps to healthy sellers */
-const to=(a,b)=>pc(a)===pc(b)?`just below <b>${pc(a)}</b>`:`${pc(a)} → <b>${pc(b)}</b>`;
-function fixText(x,bn){const r=x.r,n=need(r);if(!n)return `${rs(r[F.sp])} spent, ${ct(r[F.ord],"order")}: ${L3[noSales(r)].toLowerCase()}`;
- if(x.t<2){const o=[];if(n.sg&&n.sg<r[F.sg])o.push([1-n.sg/r[F.sg],`spend/GMV ${to(r[F.sg],n.sg)}`,n.sg>=.7*r[F.sg]]);if(n.rto!=null&&n.rto<r[F.rto])o.push([(r[F.rto]-n.rto)/50,`RTO ${to(r[F.rto],n.rto)}`,r[F.rto]-n.rto<=15]);
-  const e=o.filter(z=>z[2]);return (e.length?e:o).sort((a,b)=>a[0]-b[0]).map(z=>z[1]).join("<br>or ")||(n.cogs?`COGS ${pc(r[F.cogs])} → <b>${pc(n.cogs)}</b>`:"Needs more than one change")}
- const sp=split(vec(r),vec(bn)),k=DR.filter(q=>sp[q]<-3).sort((a,b)=>sp[a]-sp[b]).slice(0,2).map(q=>{const m=KM[q==="la"?"log":q];return `${m[2]} ${m[1](r[m[0]])} (healthy ${m[1](bn[m[0]])})`});return k.join("<br>and ")||"Small gaps on every metric"}
-function kinds(v){const g=byCause(v,x=>x.c2).map(z=>`${L2[z.k]} ${z.z.length}`).join(", "),a=[["W0–W1",0,1],["W2–W4",2,4],["W5–W12",5,12],["W12+",13,13]].map(([l,lo,hi])=>[l,v.filter(x=>{const k=ageK(x.r[F.age]);return k>=lo&&k<=hi}).length]).filter(z=>z[1]).map(z=>z.join(": ")).join(", "),o=[...group(v,x=>x.s.gm)].sort((p,q)=>q[1].length-p[1].length).map(([k,z])=>`${esc(k)} ${z.length}`).join(", ");
- return `<ul class="sm" style="margin:8px 0;padding-left:20px"><li><b>Main problem:</b> ${g}</li><li><b>Go-live age:</b> ${a}</li><li><b>GM:</b> ${o}</li></ul>`}
-function tierList(v,i,bn){return `<details class="card" id="tier${i}" ${i?"":"open"}><summary><span style="font:600 15px Outfit,system-ui">${TIER[i]}: ${ct(v.length)}</span></summary>${v.length?`${kinds(v)}<div class="scroll"><table><thead><tr><th>Seller</th><th>GM / GC</th><th class="r">Went live</th><th class="r">PNL now</th><th class="r">Spend</th><th class="r">Orders</th><th>Main problem</th><th>${["What takes it to the line","What takes it to the line","Two biggest gaps","What happened"][i]}</th></tr></thead><tbody>${v.map(x=>`<tr><td><b>${esc(x.s.n||"No name")}</b><br><span class="sid">${x.s.id}</span></td><td>${esc(x.s.gm)}<br><span class="muted">${esc(x.s.gc)}</span></td><td class="r">${ageL(x.r[F.age])}<br><span class="muted">${x.s.gl?wl(x.s.gl):""}</span></td><td class="r"><b>${pp(x.r[F.pnl])}</b></td><td class="r">${rs(x.r[F.sp])}</td><td class="r">${x.r[F.ord]}</td><td><b>${L2[x.c2.l2]}</b>${x.c2.l3&&x.c2.l3!=="rtox"?`<br><span class="muted">${L3[x.c2.l3]}</span>`:""}</td><td style="min-width:190px">${fixText(x,bn)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="muted">No sellers in this group.</p>'}</details>`}
-function vPlan(M){const k=M.c.a,I=ideal(k,S.ln),A=M.A,nd=Math.max(0,Math.ceil(I/100*A.n-1e-9)-A.h),sv={...S};Object.assign(S,{show:"bad",cause:"",age:"",q:""});const a=accounts(M);Object.assign(S,sv);
- const T=[0,1,2,3].map(t=>a.filter(x=>x.t===t)),pick=a.filter(x=>x.t<2).slice(0,nd),aft=100*(A.h+pick.length)/A.n;
- const pr=[...group(a,x=>x.c2.l2+"/"+x.c2.l3)].sort((p,q)=>q[1].length-p[1].length),gm=[...group(pick,x=>x.s.gm)].sort((p,q)=>q[1].length-p[1].length);
- return `<section class="card"><h2>Fix now: how to improve bucket health</h2>
- <p class="say">${pl(k)} is at <b>${pc(A.v)}</b>${D.unsettled.includes(k)?" (early signal)":""} and the ${S.ln?"target":"ideal"} is <b>${pc(I)}</b>. That needs <b>${nd} more healthy sellers</b>. ${T[0].length} sellers are close (within 15 points) and ${T[1].length} more need one fix. ${nd?`Fixing the easiest ${pick.length} would take bucket health to <b>${pc(aft)}</b>${pick.length<nd?", which is not enough alone: the harder accounts matter too":""}.`:""}</p>
- <p class="muted sm">${S.ln?"Your team has no ideal for 0% or above, so this uses the best settled week.":"Ideal comes from your team's Metabase card 3562: the expected healthy % at each go-live age (W0 2%, W1 12%, W4 35%, W12+ 48%), applied to the sellers running now."} One fix = spend/GMV down by up to 30%, or RTO down by up to 15 points. The result assumes healthy sellers stay healthy.</p>
- <div class="scroll"><table><thead><tr><th>Recovery group</th><th class="r">Sellers</th><th class="r">BH if all recover</th><th>What to do</th></tr></thead><tbody>${T.map((v,i)=>`<tr class="click" data-tier="${i}" tabindex="0"><td><b>${TIER[i]}</b></td><td class="r">${v.length}</td><td class="r">${pc(100*(A.h+v.length)/A.n)}</td><td>${["Start here: TS this week","Fix the single metric shown for each seller","Plan both fixes together, review weekly","Get orders first, profit after"][i]}</td></tr>`).join("")}</tbody></table></div><p class="muted sm">Click a group to see its sellers. The lists are just below.</p></section>
- ${T.map((v,i)=>tierList(v,i,bench(k))).join("")}
- <section class="card"><h2>What to fix, by problem</h2><div class="scroll"><table><thead><tr><th>Problem</th><th class="r">Sellers</th><th class="r">Close or one fix</th><th>Solution</th></tr></thead><tbody>${pr.map(([q,v])=>{const [i,j]=q.split("/");return `<tr class="click" data-plan="${j?q:i}" tabindex="0"><td><b>${L2[i]}</b>${j?` → ${L3[j]}`:""}</td><td class="r">${v.length}</td><td class="r">${v.filter(x=>x.t<2).length}</td><td>${FIX[q]||FIX[i]||"Review the account"}</td></tr>`}).join("")}</tbody></table></div></section>
- <div class="grid2"><section class="card"><h2>Who needs to recover how many</h2><p class="muted sm">The easiest ${pick.length} sellers, by GM.</p><div class="scroll"><table><thead><tr><th>GM</th><th class="r">Sellers to recover</th></tr></thead><tbody>${gm.map(([q,v])=>`<tr class="click" data-own="gm" data-v="${esc(q)}" tabindex="0"><td>${esc(q)}</td><td class="r">${v.length}</td></tr>`).join("")||'<tr><td colspan="2">None needed.</td></tr>'}</tbody></table></div></section>
- <section class="card"><h2>Protect these: healthy but near the line</h2><p class="muted sm">Healthy sellers within 10 points of ${LN[S.ln].t?"−20%":"0%"}.</p><div class="scroll"><table><thead><tr><th>Seller</th><th>GM</th><th class="r">PNL</th></tr></thead><tbody>${M.m.filter(x=>ok(x.a)&&x.a[F.pnl]<LN[S.ln].t+10).sort((p,q)=>p.a[F.pnl]-q.a[F.pnl]).slice(0,FULL?1e9:25).map(x=>`<tr><td>${esc(x.s.n)}<br><span class="sid">${x.s.id}</span></td><td>${esc(x.s.gm)}</td><td class="r">${pp(x.a[F.pnl])}</td></tr>`).join("")||'<tr><td colspan="3">None right now.</td></tr>'}</tbody></table></div></section></div>`}
-
-/* one row per day, newest first; every row is the same calculation as the Full RCA for that day */
-function vDays(){const L=dayList(),one=w=>{const g=byCause(w,x=>x.c)[0];return g?`${L2[g.k]}${g.sub[0]?` → ${L3[g.sub[0].q]}`:""} (${g.sub[0]?g.sub[0].z.length:g.z.length} of ${w.length})`:"–"};
- return `<section class="card"><h2>Day by day</h2><p class="muted sm">Each row is the 7 days ending on that day, compared with ${S.vs===7?"the 7 days ending on the same day last week":"the 7 days ending the day before"}. Click a day for its RCA.</p><div class="scroll"><table><thead><tr><th>7 days ending</th>${LN.map(l=>`<th class="r">${l.n}<br><span style="font-weight:400">change, pts</span></th>`).join("")}<th class="r">Running</th><th class="r">Dropped</th><th class="r">Recovered</th><th class="r">Started</th><th class="r">Left on hit</th><th class="r">Stopped</th><th>Main reason for drops</th><th>Main reason for recoveries</th></tr></thead><tbody>${L.map(d=>{const c={a:d,b:addD(d,-S.vs),est:1},M=moves(c),by=(...g)=>M.m.filter(x=>g.includes(x.g)),dr=by("drop"),re=by("rec"),hx=M.m.filter(x=>hitOut(x,c)).length;
-  return `<tr class="click" data-day="${d}" tabindex="0"${d===S.day?' style="background:var(--tint,#eef0fb)"':""}><td><b>${wd(d)} ${dm(d)}</b></td>${LN.map((l,i)=>{const A=bh(c.a,i),B=bh(c.b,i);return `<td class="r"><b>${pc(A.v)}</b> <span class="muted sm">(${A.h})</span><br>${A.n&&B.n?pts(A.v-B.v):"–"}</td>`}).join("")}<td class="r">${M.A.n}</td><td class="r">${dr.length}</td><td class="r">${re.length}</td><td class="r">${by("inH","inU").length}</td><td class="r">${hx}</td><td class="r">${by("outH","outU").length-hx}</td><td>${one(dr)}</td><td>${one(re)}</td></tr>`}).join("")}</tbody></table></div><p class="muted sm">Dropped, recovered and the reasons are for “${LN[S.ln].n}”. Started and stopped = went above or below ₹3,000 spend in 7 days. Sellers who hit leave 0-1k on the Sunday their hit week ends, so bucket health usually steps down on Sundays. That is why the same day last week is the fairer comparison.</p></section>`}
-/* what moved each week: is TS bringing more sellers back than we lose? */
-function vFlow(){const one=w=>{const g=byCause(w,x=>x.c)[0];return g?`${L2[g.k]}${g.sub[0]?` → ${L3[g.sub[0].q]}`:""} (${g.sub[0]?g.sub[0].z.length:g.z.length} of ${w.length})`:"–"};
- return `<section class="card"><h2>What moved bucket health each week</h2><p class="muted sm">For “${LN[S.ln].n}”. To improve, recovered must beat dropped, and new sellers must start healthy. Click a week for its RCA.</p><div class="scroll"><table><thead><tr><th>Week</th><th>Compared with</th><th class="r">Bucket health</th><th class="r">Change, pts</th><th class="r">Dropped</th><th class="r">Recovered</th><th class="r">Started</th><th class="r">Started healthy</th><th class="r">Left on hit</th><th class="r">Stopped</th><th>Main reason for drops</th><th>Main reason for recoveries</th></tr></thead><tbody>${CMP.map((c,i)=>{const M=moves(c),by=(...g)=>M.m.filter(x=>g.includes(x.g)),hx=M.m.filter(x=>hitOut(x,c)).length;return `<tr class="click" data-cmp="${i}" tabindex="0"><td><b>${wl(c.a)}</b>${c.k==="early"?' <span class="pill n">Early</span>':c.k==="official"?' <span class="pill g">Official</span>':""}</td><td>${wl(c.b)}</td><td class="r"><b>${pc(M.A.v)}</b></td><td class="r">${M.A.n&&M.B.n?pts(M.d):"–"}</td><td class="r">${by("drop").length}</td><td class="r">${by("rec").length}</td><td class="r">${by("inH","inU").length}</td><td class="r">${by("inH").length}</td><td class="r">${hx}</td><td class="r">${by("outH","outU").length-hx}</td><td>${one(by("drop"))}</td><td>${one(by("rec"))}</td></tr>`}).join("")}</tbody></table></div></section>`}
-function vWeeks(){const B=[["≥ 5%",r=>r[F.pnl]!=null&&r[F.pnl]>=5],["0 to 5%",r=>r[F.pnl]!=null&&r[F.pnl]>=0&&r[F.pnl]<5],["Above −20 to 0%",r=>ok(r,0)&&r[F.pnl]<0],["−50 to −20%",r=>r[F.pnl]!=null&&!ok(r,0)&&r[F.pnl]>=-50],["−100 to −50%",r=>r[F.pnl]!=null&&r[F.pnl]<-50&&r[F.pnl]>=-100],["Below −100%",r=>r[F.pnl]!=null&&r[F.pnl]<-100],["No delivered sales",r=>r[F.pnl]==null]];
- const days=Object.keys(D.settle).sort().slice(-14),wk=D.weeks.slice(-3);
- return `<section class="card"><h2>0-1k weekly bucket health</h2><p class="muted sm">Settled weeks use best PNL. ${D.unsettled.map(wl).join(" and ")||"No week"} ${D.unsettled.length?"is still early and uses 1880.":"is early."}</p><div class="scroll"><table><thead><tr><th></th>${D.weeks.map(w=>`<th class="r">${wl(w)}<br><span style="font-weight:400">${wr(w)}</span></th>`).join("")}</tr></thead><tbody><tr><td>Running sellers</td>${D.weeks.map(w=>`<td class="r">${bh(w).n}</td>`).join("")}</tr>${LN.map((L,i)=>`<tr><td><b>${L.n}</b></td>${D.weeks.map(w=>{const x=bh(w,i);return `<td class="r"><b>${pc(x.v)}</b><br><span class="muted sm">${x.h} sellers</span></td>`}).join("")}</tr>`).join("")}<tr><td colspan="${D.weeks.length+1}" class="muted sm">Split of running sellers by PNL</td></tr>${B.map(([l,f])=>`<tr><td>${l}</td>${D.weeks.map(w=>{const r=D.sellers.filter(own).map(s=>row(s,w)).filter(Boolean);return `<td class="r">${r.length?pc(100*r.filter(f).length/r.length):"–"}</td>`}).join("")}</tr>`).join("")}</tbody></table></div></section>`+vFlow()+(S.gm||S.gc?"":`<section class="card"><h2>How a week settles after it ends (1880 PNL)</h2><p class="muted sm">Bucket health of the same week, measured each day. Early numbers usually look better than the final one, because RTO arrives later.</p><div class="scroll"><table><thead><tr><th>Measured on</th>${LN.map(L=>wk.map(w=>`<th class="r">${wl(w)}<br><span style="font-weight:400">${L.n}</span></th>`).join("")).join("")}</tr></thead><tbody>${days.reverse().map(d=>`<tr><td>${dm(d)}</td>${LN.map((L,i)=>wk.map(w=>{const z=D.settle[d][w];return `<td class="r">${z&&z[0]?pc(100*z[1+i]/z[0]):"–"}</td>`}).join("")).join("")}</tr>`).join("")}</tbody></table></div></section>`)}
-
-/* FULL = build a table without its on-screen row limit, for its CSV */
-let FULL=false;const view=M=>({over:vOver,full:M=>vFull(M)+vWhy(M),rca:vRca,age:vAge,acc:vAcc,plan:vPlan,weeks:S.mode==="day"?vDays:vWeeks})[S.tab](M);
-const dlb=(k,t)=>`<button class="dl" data-dl="${k}" aria-label="Download CSV: ${esc(t)}">Download CSV</button>`;
-const tTitle=t=>{const d=t.closest("details"),h=q=>{let e=t;while(e&&!e.matches("section,details")){let p=e.previousElementSibling;while(p){if(p.matches(q))return p;p=p.previousElementSibling}e=e.parentElement}return null},x=t.closest(".detail")?null:h("h3,h4")||(d&&d.querySelector("summary"))||(t.closest("section")||t).querySelector("h2");return (x?x.textContent:"Full RCA "+S.open).trim()};
-function addDl(){document.querySelectorAll("#tabview table").forEach((t,i)=>{if(S.tab==="acc"&&!t.closest(".detail"))return;const m=t.classList.contains("mini"),e=t.closest(".scroll")||t,d=document.createElement("div");d.className="dlr";d.innerHTML=dlb(i,tTitle(t));m?e.after(d):e.before(d)})}
-function render(){TIPS=[];const M=moves(),c=cur(),ow=k=>[...new Set(D.sellers.filter(s=>(row(s,c.a)||row(s,c.b))&&(k==="gm"||!S.gm||s.gm===S.gm)).map(s=>s[k]))].sort();
- const sel=(id,l,o,v)=>`<label class="f">${l}<select id="${id}" style="max-width:112px"><option value="">All</option>${o.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
- const tabs=[["over","Overview"],["plan","Fix now"],["full","Why it moved"],["rca","RCA tables"],["age","Go-live cohorts"],["acc","Accounts"],["weeks",S.mode==="day"?"Day by day":"Week by week"]],pick=!NOWTAB();
- document.getElementById("app").innerHTML=`<div class="stick bar"><div class="f sm muted">Healthy means<br><div class="seg" role="group" aria-label="Healthy means" style="margin-top:3px">${[0,1].map(i=>`<button data-ln="${i}" aria-pressed="${S.ln===i}">${LN[i].n}</button>`).join("")}</div></div>
- ${pick?`<div class="f sm muted">Compare by<br><div class="seg" role="group" aria-label="Compare by" style="margin-top:3px"><button data-mode="week" aria-pressed="${S.mode==="week"}">Week</button><button data-mode="day" aria-pressed="${S.mode==="day"}">Day</button></div></div>`:""}
- ${!pick?"":S.mode==="day"?`<label class="f">7 days ending on<select id="fday">${dayList().map(d=>`<option value="${d}" ${d===S.day?"selected":""}>${wd(d)} ${dm(d)}</option>`).join("")}</select></label><label class="f">Compared with<select id="fvs"><option value="7" ${S.vs===7?"selected":""}>Same day last week</option><option value="1" ${S.vs===1?"selected":""}>Day before</option></select></label>`:`<label class="f">Weeks<select id="fcmp" style="max-width:360px">${CMP.map((x,i)=>`<option value="${i}" ${i===S.cmp?"selected":""}>${x.t}</option>`).join("")}</select></label>`}${sel("fgm","GM",ow("gm"),S.gm)}${sel("fgc","GC",ow("gc"),S.gc)}${S.gm||S.gc?'<button id="clr">Clear GM / GC</button>':""}</div>
- <nav class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join("")}</nav>
- ${pick&&M.A.n&&M.B.n?strap(M):""}
- ${c.est?`<p class="note"><b>Day view is an estimate on 1880 PNL</b> (11011 has weekly PNL only). Each day covers the 7 days ending on it. Spend and GMV are real; RTO, cancellations and COGS come from each seller's latest completed week. Tested on ${wl(D.weeks[D.weeks.length-1])}: estimated ${pc(D.backtest[S.ln].est)} against an actual ${pc(D.backtest[S.ln].actual)}, with ${pc(D.backtest[S.ln].same)} of sellers on the right side of the line.${S.vs===1?" Two windows a day apart share 6 of their 7 days, so expect small moves, except on Sundays, when the sellers who hit that week leave 0-1k.":""}</p>`:""}
- <div id="tabview">${!M.A.n||!M.B.n?'<div class="card">No running sellers for this selection.</div>':view(M)}</div>
- <footer class="muted sm"><details><summary>How the numbers are calculated</summary><ul>
-<li>Bucket health = healthy sellers ÷ sellers who spent ₹3,000 or more in the week, without GST. Healthy means PNL above −20% (exactly −20% is not healthy). PNL 0% or above is shown next to it. A seller with no delivered sales is not healthy.</li>
- <li>0-1k sellers come only from Metabase: every seller that card 1880 (GC View 3) maps to HIT in that week. No roster or sheet decides who is counted. A seller leaves 0-1k from the week they hit.</li>
- <li><b>Official bucket health</b> is the newest week that ended at least 9 days ago, on best PNL: the highest of 1880, 523 all channels, 523 Meta and 523 Google with at least ₹1,500 spend. It is compared with the week before as it looked when it was the same age. In W48 to W51, bucket health read 6 to 8 points too high 2 days after the week ended, and moved by about 1 point after day 9.</li>
- <li><b>Early signal</b> uses card 1880 only, because best PNL counts most open orders as delivered in a new week. That is also why the TS dashboard can show a higher PNL for the same seller.</li>
-  <li>PNL effects split the PNL change between spend/GMV, cancellations, RTO, COGS and logistics. They add up to the change, apart from rounding on sellers with very few orders. C2PR = orders from all channels ÷ Meta clicks.</li>
- <li>GM and GC names are the current ones on the TS roster. 1880 has no GM, so sellers missing from that roster show “Not on a GM roster”, and they still count.</li></ul></details></footer>`;
- document.querySelectorAll("[data-t]").forEach(e=>tipOn(e,TIPS[+e.dataset.t]));addDl()}
-
-function csv(){const M=moves(),a=accounts(M),h=["Seller ID","Seller name","Healthy means","GM","GC","Go-live age","PNL before %","PNL now %","PNL source","1880 PNL %","Spend","Problem","Reason","Spend/GMV %","CPM","CTR %","C2PR %","AOV","RTO %","Cancel %","COGS %","Recovery","Needs spend/GMV %","Needs RTO %","Last TS","Actions"],bn=bench(M.c.a),d=document.createElement("div");
- const R=a.map(x=>{const n=need(x.r)||{};d.innerHTML=acts(x,bn).map((z,i)=>(i+1)+". "+z).join(" ");return [x.s.id,x.s.n,LN[S.ln].n,x.s.gm,x.s.gc,ageL(x.r[F.age]),x.b?x.b[F.pnl]??"No sales":"Not running",x.r[F.pnl]??"No sales",x.r[F.src]||"1880",(x.r[F.src]?x.r[F.p80]:x.r[F.pnl])??"No sales",x.r[F.sp],L2[x.c2.l2],L3[x.c2.l3]||"",x.r[F.sg],x.r[F.cpm],x.r[F.ctr],x.r[F.c2],x.r[F.aov],x.r[F.rto],x.r[F.can],x.r[F.cogs],ok(x.r)?"Healthy":TIER[x.t],n.sg?n.sg.toFixed(1):"",n.rto!=null?n.rto.toFixed(1):"",x.s.ts?x.s.ts[0]:"",d.textContent]});
- save(h,R,`accounts-${S.show}_${csvTag()}`)}
-function save(h,R,name){const q=v=>{v=String(v??"");if(/^[=+@]/.test(v)||(/^-/.test(v)&&isNaN(v)))v="'"+v;return `"${v.replace(/"/g,'""')}"`};
- const u=URL.createObjectURL(new Blob(["\ufeff"+[h,...R].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download=`bucket_health_0-1k_${name}_${D.generated.slice(0,10)}.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-/* any table on the page -> clean columns: one value per cell, plain numbers, unit in the header */
-const NUM=/^[▲▼]?\s*[+−-]?\s*₹?\s*[+−-]?[\d,]*\.?\d+%?$/;
-function tableCsv(t){
- const tx=c=>{const e=c.cloneNode(true);e.querySelectorAll("br").forEach(b=>b.replaceWith("\n"));return e.textContent.split("\n").map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean).map(x=>x==="–"?"":x)};
- const wide=r=>[...r.cells].flatMap(c=>[c,...Array(c.colSpan-1).fill(null)]),hc=wide(t.tHead.rows[0]),H=hc.map(c=>c?tx(c).join(" "):"");
- if(H[0]==="Sellers"&&!H[1]){H[0]="Group";H[1]="Sellers"}
- const l3=t.querySelector("tr.l3,tr.sub"),R=[];let par="";
- for(const b of t.tBodies)for(const r of b.rows){if(r.cells.length===1)continue;const v=wide(r).map(c=>c?tx(c):[]);if(l3&&r.matches(".l3,.sub"))v[0]=[par+" → "+v[0].join(" ")];else par=v[0].join(" ");R.push(v)}
- const sid=R.length&&t.querySelector(".sid"),out=[],put=(h,v)=>out.push([h,v.map(x=>x??"")]);
- H.forEach((h,j)=>{const C=R.map(r=>r[j]||[]),J=C.map(c=>c.reduce((a,x)=>!a?x:a+(/( or| and|,|;)$/.test(a)||/^(or|and) /.test(x)?" ":"; ")+x,"")),full=J.filter(Boolean),all=re=>full.length&&full.every(x=>re.test(x)),two=C.some(c=>c.length>1),at=(n)=>C.map(c=>c[n]),num=t.querySelector(`thead th:nth-child(${j+1})`)?.classList.contains("r");
-  if(!h&&!full.length)return;h=h||(j?"":"Item");
-  if(h==="Seller"){put("Seller ID",at(1));put("Seller name",at(0));return}
-  if(h==="GM / GC"){put("GM",at(0));put("GC",at(1));return}
-  if(h==="PNL")h="PNL now";
-  if(/^Went live/.test(h)){if(sid){put("Go-live age",at(0));if(two)put("Went live week",at(1));return}const m=J.map(x=>x.match(/^(W\d+(?: or later)?)\s*·?\s*(.*)$/));put("Went live week",J.map((x,i)=>m[i]?m[i][1]:x));put("Went live dates",J.map((x,i)=>m[i]?m[i][2]:""));return}
-  if(/^(main )?problem( → reason)?$/i.test(h)&&!l3){const p=C.map(c=>c.length>1?c:(c[0]||"").split(" → "));put("Main problem",p.map(x=>x[0]));put("Reason",p.map(x=>x[1]));return}
-  if(num&&all(/^[^→]+ → [^→]+$/)){const b=h.replace(/ ?before → now/,"");put(b+" before",J.map(x=>x.split(" → ")[0]));put(b+" now",J.map(x=>x.split(" → ")[1]));return}
-  if(num&&all(/^\d+ \/ \d+$/)){const m=h.match(/^(\S+) \/ (\S+)(.*)$/)||["",h,h+" total",""];[0,1].forEach(n=>{const w=m[n+1];put(w[0].toUpperCase()+w.slice(1)+m[3],J.map(x=>x.split(" / ")[n]))});return}
-  if(num&&all(/^\d+ of \d+$/)){put(h,J.map(x=>x.split(" of ")[0]));put("Sellers in group",J.map(x=>x.split(" of ")[1]));return}
-  if(num&&two){const f=C.filter(c=>c.length>1);
-   if(f.every(c=>/^\d+\/\d+$/.test(c[1]))){put(h+" healthy share",at(0));put(h+" healthy",C.map(c=>(c[1]||"").split("/")[0]));put(h+" running",C.map(c=>(c[1]||"").split("/")[1]));return}
-   if(f.every(c=>/ sellers$/.test(c[1]))){put(h,at(0));put(h+" healthy sellers",C.map(c=>(c[1]||"").replace(" sellers","")));return}
-   if(f.every(c=>/^\S+ \(\d+\)$/.test(c[0]))){const b=h.replace(" change, pts","");put(b,C.map(c=>c[0].split(" ")[0]));put(b+": healthy sellers",C.map(c=>c[0].match(/\((\d+)/)[1]));put(b+": change, pts",at(1));return}
-   put(h+": sellers",at(0));put(h+": effect, pts",at(1));return}
-  put(h,J)});
- if(sid){const m=new Map(moves().m.map(x=>[x.s.id,x])),X=out[0][1].map(i=>m.get(i)),g=k=>X.map(x=>{const v=(x.a||x.b)[F[k]];return v==null?"":v}),has=k=>out.some(o=>o[0]===k||o[0].startsWith(k+" "));
-  [["GC",()=>X.map(x=>x.s.gc)],["Went live week",()=>X.map(x=>x.s.gl?wl(x.s.gl):"")],["PNL now",()=>X.map(x=>x.a?x.a[F.pnl]??"No sales":"Not running"),"%"],["Spend",()=>g("sp"),"₹"],["Orders",()=>g("ord")],["Spend/GMV",()=>g("sg"),"%"],["CPM",()=>g("cpm"),"₹"],["CTR",()=>g("ctr"),"%"],["C2PR",()=>g("c2"),"%"],["AOV",()=>g("aov"),"₹"],["RTO",()=>g("rto"),"%"],["Cancellations",()=>g("can"),"%"],["COGS",()=>g("cogs"),"%"],["PNL source",()=>X.map(x=>(x.a||x.b)[F.src]||"1880")],["1880 PNL",()=>X.map(x=>{const q=x.a||x.b;return (q[F.src]?q[F.p80]:q[F.pnl])??"No sales"}),"%"],["Last TS",()=>X.map(x=>x.s.ts?x.s.ts[0]:"")]].forEach(([k,f,u])=>{if(!has(k))put(k+(u?` (${u})`:""),f())})}
- for(const o of out){const n=o[1].filter(x=>typeof x==="string"&&NUM.test(x)),pcu=n.length&&n.every(x=>x.endsWith("%")),ru=n.length&&n.every(x=>x.includes("₹"));if(pcu)o[0]+=" (%)";if(ru)o[0]+=" (₹)";
-  o[1]=o[1].map(x=>typeof x==="string"&&NUM.test(x)?x.replace(/[▲▼₹,+\s]/g,"").replace("−","-").replace(/%$/,pcu?"":"%"):x)}
- return {h:out.map(o=>o[0]),R:R.map((_,i)=>out.map(o=>o[1][i]))}}
-const sl=x=>x.replace(/−/g,"-").replace(/[^\w%+-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,60),csvTag=()=>{const c=cur();return `${sl(pl(c.a))}_vs_${sl(pl(c.b))}_${S.ln?"0plus":"above-20"}${S.gm?"_"+sl(S.gm):""}${S.gc?"_"+sl(S.gc):""}`};
-function dl(k){const tag=csvTag();
- if(k==="daily")return save(["Date","CPM (₹)","CTR (%)","C2PR (%)","Meta spend / GMV (%)"],D.days.map((d,i)=>[d,...D.dayFunnel[i].slice(0,4)]),"daily_ad_funnel");
- const e=document.createElement("div");FULL=true;try{e.innerHTML=view(moves())}finally{FULL=false}
- const t=e.querySelectorAll("table")[+k],o=tableCsv(t);save(o.h,o.R,`${sl(tTitle(t))}_${tag}`)}
-
-const toTop=()=>document.querySelector("nav.tabs").scrollIntoView({block:"start"});
+function render(){const y=scrollY,P=presets(),u=k=>[...new Set(D.sellers.filter(s=>(per(S.a,real()).has(s)||per(S.b,real()).has(s))&&(k==="gm"||!S.gm||s.gm===S.gm)).map(s=>s[k]))].sort(),sel=(id,l,o,v)=>`<label class="f">${l}<select id="${id}" style="max-width:150px"><option value="">All</option>${o.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
+ const dt=(id,l,p)=>`<div class="f">${l}<span class="in"><input type="date" id="${id}0" aria-label="${l}: from" value="${p[0]}" min="${D.start}" max="${D.last}">to<input type="date" id="${id}1" aria-label="${l}: to" value="${p[1]}" min="${D.start}" max="${D.last}"></span></div>`;
+ const o=build();
+ $("app").innerHTML=`<div class="ctl"><div class="wrap"><div class="bar"><label class="f">Quick choice<select id="fpre">${P.map(p=>`<option value="${p[0]}" ${S.pre===p[0]?"selected":""}>${p[1]}</option>`).join("")}${S.pre==="c"?'<option value="c" selected>Custom dates</option>':""}</select></label>${dt("da","This period",S.a)}${dt("db","Compare with",S.b)}${sel("fgm","GM",u("gm"),S.gm)}${sel("fgc","GC",u("gc"),S.gc)}<label class="f">Healthy means<select id="fln">${LN.map((x,i)=>`<option value="${i}" ${S.ln===i?"selected":""}>${x.n}</option>`).join("")}</select></label></div><div id="derr" class="dn sm" role="alert"></div></div></div>
+ <nav class="jump"><div class="wrap"><b>${nm(S.a)} vs ${nm(S.b)}</b><a href="#what">Summary</a><a href="#why">1. Why it moved</a><a href="#rca">2. Root cause</a><a href="#where">3. Where</a><a href="#ideal">4. How to reach ideal</a><a href="#weeks">5. Week by week</a><a href="#sellers">6. All sellers</a></div></nav>
+ <main class="wrap">${o.h}<footer class="muted sm"><details><summary>How this is calculated</summary><ul><li>0-1k sellers and PNL come from Metabase card 1880. A seller leaves 0-1k from the week they hit. The TS dashboard can show a higher PNL, because it uses the best of several sources.</li><li>Only sellers spending ₹3,000 or more a week (without GST) are counted. For other date ranges the limit is scaled to the number of days.</li><li>A seller with no delivered sales counts as not healthy.</li><li>Two full weeks use card 1880 as it is. Any other dates use daily spend, orders and GMV, with RTO, cancellations and COGS from each seller's weekly data. History starts on ${dm(D.start)}.</li><li>Ideal comes from Metabase card 3562: the healthy share expected at each go-live age (W0 2%, W4 35%, W12+ 48%), applied to the sellers running in this period.${S.ln?" It does not exist for PNL 0% or above, so the best week is used.":""}</li><li>Close to the line = within 15 points. One fix away = spend/GMV down by up to 30%, or RTO down by up to 15 points.</li><li>C2PR = orders ÷ Meta clicks.</li></ul></details></footer></main>`;
+ document.querySelectorAll("[data-t]").forEach(e=>tipOn(e,TIPS[+e.dataset.t]));scrollTo({top:y,behavior:"instant"})}
+function save(t){const q=v=>{v=String(v??"");if(/^[=+@]/.test(v)||(/^-/.test(v)&&isNaN(v)))v="'"+v;return `"${v.replace(/"/g,'""')}"`},x={h:t.h,r:t.r()},u=URL.createObjectURL(new Blob(["\ufeff"+[x.h,...x.r].map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download=`bucket_health_${t.t.replace(/[^\w]+/g,"-")}_${S.a.join("_")}_vs_${S.b.join("_")}.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+const pick=k=>{const p=presets().find(x=>x[0]===k);if(p)Object.assign(S,{pre:k,a:p[2],b:p[3],open:""})};
 document.addEventListener("click",e=>{const g=a=>e.target.closest(`[${a}]`);let t;
- if(getSelection().toString()&&g("data-open"))return;
- if(t=g("data-dl")){dl(t.dataset.dl);return}
- if(t=g("data-cmp")){Object.assign(S,{cmp:+t.dataset.cmp,mode:"week",tab:"full",cause:"",age:"",open:"",limit:50});render();toTop();return}
- if(t=g("data-latest")){Object.assign(S,{mode:"day",tab:"weeks",day:D.days[D.days.length-1],vs:7,open:""});render();toTop();return}
- if(t=g("data-gmgo")){Object.assign(S,{gm:t.dataset.gmgo,gc:"",tab:"plan"});render();toTop();return}
- if(t=g("data-ln")){Object.assign(S,{ln:+t.dataset.ln,cause:"",age:"",open:"",limit:50});render()}
- else if(t=g("data-go")){const id=t.dataset.go;if(id!=="dropped"){S.tab="plan";render();toTop()}const e=document.getElementById(id);e.open=true;scrollTo({top:e.getBoundingClientRect().top+scrollY-document.querySelector(".stick").offsetHeight-8})}
- else if(t=g("data-tier")){const e=document.getElementById("tier"+t.dataset.tier);e.open=true;scrollTo({top:e.getBoundingClientRect().top+scrollY-document.querySelector(".stick").offsetHeight-8})}
- else if(t=g("data-mode")){Object.assign(S,{mode:t.dataset.mode,cause:"",age:"",open:"",limit:50});if(!dayList().includes(S.day))S.day=dayList()[0];render()}
- else if(t=g("data-day")){Object.assign(S,{day:t.dataset.day,tab:"full",open:""});render();toTop()}
- else if(t=g("data-tab")){S.tab=t.dataset.tab;if(S.tab==="acc")Object.assign(S,{show:"bad",cause:"",age:"",limit:50});render()}
- else if(t=g("data-cause")){Object.assign(S,{tab:"acc",show:"flip",cause:t.dataset.cause,age:"",limit:50});render();toTop()}
- else if(t=g("data-plan")){Object.assign(S,{tab:"acc",mode:"week",cmp:0,show:"bad",cause:t.dataset.plan,age:"",limit:50});render();toTop()}
- else if(t=g("data-age")){Object.assign(S,{tab:"acc",show:"bad",cause:"",age:t.dataset.age,limit:50});render();toTop()}
- else if(t=g("data-own")){S[t.dataset.own]=t.dataset.v;if(t.dataset.own==="gm")S.gc="";render()}
- else if(t=g("data-open")){S.open=S.open===t.dataset.open?"":t.dataset.open;render()}
- else if(e.target.id==="more"){S.limit+=100;render()}else if(e.target.id==="csv")csv();else if(e.target.id==="copy")navigator.clipboard.writeText(COPY).then(()=>e.target.textContent="Copied",()=>e.target.textContent="Copy failed: select the text instead");else if(e.target.id==="clr"){S.gm=S.gc="";render()}});
+ if(t=g("data-dl"))return save(TB[t.dataset.dl]);if(t=g("data-more")){S[t.dataset.more]+=t.dataset.more==="limit"?100:1e6;return render()}
+ if(e.target.id==="copy"){navigator.clipboard.writeText(COPY).then(()=>e.target.textContent="Copied",()=>e.target.textContent="Could not copy");setTimeout(()=>e.target.textContent="Copy summary",2000);return}
+ if(e.target.id==="print")return print();if(getSelection().toString()||e.target.closest(".inner"))return;
+ if(t=g("data-open")){S.open=S.open===t.dataset.open?"":t.dataset.open;return render()}
+ if(t=g("data-gm")){Object.assign(S,{gm:t.dataset.gm,gc:"",open:""});render();return scrollTo(0,0)}
+ if(t=g("data-week")){pick(t.dataset.week);render();scrollTo(0,0)}});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("tr.click")){e.preventDefault();e.target.click()}});
-document.addEventListener("change",e=>{const m={fcmp:"cmp",fday:"day",fvs:"vs",fgm:"gm",fgc:"gc",fshow:"show",fcause:"cause",fage:"age",fq:"q"}[e.target.id];if(!m)return;S[m]=m==="cmp"||m==="vs"?+e.target.value:e.target.value;if(m==="gm")S.gc="";if(m==="vs"&&!dayList().includes(S.day))S.day=dayList()[0];S.limit=50;render()});
-async function load(first){const r=await fetch("../data/bucket_health.json?t="+Date.now());if(!r.ok)throw Error(r.status);const d=await r.json();if(!first&&d.generated===D.generated)return;D=d;MED={};
- const t=s=>new Date(s).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"});
- document.getElementById("stamp").textContent=`Updated ${t(D.generated)} IST · PNL data ${t(D.pnlFile)} · Ads data ${t(D.adsFile)}`;periods();render()}
-load(true).catch(e=>document.getElementById("app").innerHTML=`<div class="card">Could not load the data (${esc(e.message)}). Reload the page.</div>`);
+document.addEventListener("change",e=>{const i=e.target.id,v=e.target.value;if(i==="fpre")pick(v);
+ else if(/^d[ab][01]$/.test(i)){const a=[$("da0").value,$("da1").value],b=[$("db0").value,$("db1").value],inR=d=>d&&d>=D.start&&d<=D.last;
+  if(![...a,...b].every(inR))return void($("derr").textContent=`Pick dates from ${dm(D.start)} to ${dm(D.last)}.`);if(a[0]>a[1]||b[0]>b[1])return void($("derr").textContent="The first date must be before the second date.");
+  const m=presets().find(p=>p[2].join()===a.join()&&p[3].join()===b.join());Object.assign(S,{a,b,pre:m?m[0]:"c",open:""})}
+ else if(i==="fgm")Object.assign(S,{gm:v,gc:"",open:""});else if(i==="fgc")Object.assign(S,{gc:v,open:""});else if(i==="fln")Object.assign(S,{ln:+v,open:""});else if(i==="fshow")Object.assign(S,{show:v,limit:25});else if(i==="fprob")Object.assign(S,{prob:v,limit:25});else if(i==="fq")Object.assign(S,{q:v,limit:25});else return;render()});
+async function load(first){const r=await fetch("../data/bucket_health.json?t="+Date.now());if(!r.ok)throw Error(r.status);const d=await r.json();if(!first&&d.generated===D.generated)return;if(!d.start)throw Error("old data file");D=d;for(const k in MEMO)delete MEMO[k];RK.clear();IW.length=0;
+ const t=s=>new Date(s).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"Asia/Kolkata"});$("stamp").textContent=`PNL data ${t(D.pnlFile)} · Ads data ${t(D.adsFile)} · Daily data up to ${dm(D.last)}`;
+ if(S.pre!=="c")pick(S.pre);if(!S.a)pick("w0");render()}
+load(true).catch(e=>$("app").innerHTML=`<div class="wrap"><div class="card">Could not load the data (${esc(e.message)}). Reload the page.</div></div>`);
 setInterval(()=>{if(!["INPUT","SELECT"].includes(document.activeElement?.tagName))load().catch(()=>{})},6e5);
 </script>
 </body>
